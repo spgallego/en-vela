@@ -38,7 +38,7 @@ namespace EnVela
         readonly Tapa tapa;
         readonly Timer reloj;
         IntPtr peticion;
-        bool activa, pantalla, pantallaPedida, conTapa = true, tapaPuesta;
+        bool activa, pantalla, pantallaPedida, conTapa = true, sinEnchufar, tapaPuesta;
         DateTime inicio, fin, ultimoLatido;
         DateTime? cerradaSinCorriente;
 
@@ -99,11 +99,37 @@ namespace EnVela
             set { lock (llave) { pantalla = value; AjustarPantalla(); } }
         }
 
-        /// <summary>Si debe aguantar también con la tapa cerrada (solo enchufado).</summary>
+        /// <summary>Si debe aguantar también con la tapa cerrada (enchufado, salvo que lo diga SinEnchufar).</summary>
         public bool ConTapa
         {
             get { lock (llave) return conTapa; }
             set { lock (llave) { conTapa = value; AjustarTapa(); } }
+        }
+
+        /// <summary>Si con la tapa cerrada aguanta también sin enchufar, hasta BateriaMinima.</summary>
+        public bool SinEnchufar
+        {
+            get { lock (llave) return sinEnchufar; }
+            set
+            {
+                lock (llave)
+                {
+                    if (value == sinEnchufar) return;
+                    sinEnchufar = value;
+                    if (tapaPuesta) { tapa.Quitar(); tapaPuesta = false; }
+                    AjustarTapa();
+                }
+            }
+        }
+
+        /// <summary>Si ahora mismo, encendida, cerrar la tapa suspendería el PC.</summary>
+        public bool TapaSuspende
+        {
+            get
+            {
+                bool pila = energia().ConBateria;
+                lock (llave) return activa && pila && !(tapaPuesta && sinEnchufar);
+            }
         }
 
         /// <summary>Por qué no se ha podido con la tapa, o null si no hay problema.</summary>
@@ -164,7 +190,7 @@ namespace EnVela
 
                 if (t >= fin) motivo = Fin.Tiempo;
                 else if (e.ConBateria && e.Porcentaje <= BateriaMinima) motivo = Fin.Bateria;
-                else if (t - cerradaSinCorriente >= MargenDesenchufe) motivo = Fin.Desenchufado;
+                else if (!sinEnchufar && t - cerradaSinCorriente >= MargenDesenchufe) motivo = Fin.Desenchufado;
                 else if (tapaPuesta && t - ultimoLatido >= CadaLatido) { ultimoLatido = t; tapa.Latido(); }
                 if (motivo == Fin.Ninguno) Citar(t);
             }
@@ -206,7 +232,7 @@ namespace EnVela
             if (quiero == tapaPuesta) return;
             if (quiero)
             {
-                FalloTapa = tapa.Poner();
+                FalloTapa = tapa.Poner(sinEnchufar);
                 tapaPuesta = FalloTapa == null;
                 ultimoLatido = ahora();
             }

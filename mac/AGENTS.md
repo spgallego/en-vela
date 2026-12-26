@@ -36,7 +36,7 @@ Las órdenes son las de Windows (`estado`, `encender 45m`, `encender 25m La pizz
 | `retrato Cactus.js foto.png` | Una foto de una vela a cuatro alturas. También con un nombre, o `todas` |
 | `anadir Cactus.js`, `quitar Cactus` | Meter o quitar una hecha a medida |
 
-**Con la tapa cerrada no aguanta**, salvo con corriente y un monitor externo, que es como lo hace macOS. Lo demás pide
+**Con la tapa cerrada no aguanta** (díselo al usuario si es un portátil), salvo con corriente y un monitor externo, que es como lo hace macOS. Lo demás pide
 permisos de administrador y cambia el sistema (`sudo pmset disablesleep 1`): si el usuario lo necesita, explícaselo y que
 decida él.
 

@@ -11,7 +11,7 @@ namespace EnVela
     /// <summary>Vive como un icono junto al reloj. Al pulsarlo sale la vela; con el botón derecho, el menú.</summary>
     public static class App
     {
-        public const string Version = "5.0";
+        public const string Version = "5.1";
         /// <summary>Identidad ante Windows; la misma que lleva el acceso directo del menú Inicio.</summary>
         public const string Id = "EnVela.App";
 
@@ -55,7 +55,7 @@ namespace EnVela
                 using (Menu menu = CrearMenu())
                 using (vela = new Vela(vigilia, Sistema.Escala(), menu))
                 {
-                    vigilia.ConTapa = Ajustes.Leer("Tapa", 1) != 0;
+                    AplicarTapa(Ajustes.Leer("Tapa", 1));
                     vigilia.Pantalla = Ajustes.Leer("Pantalla", 0) != 0;
                     vela.Tipo = Tipo.De(Ajustes.Leer("Vela", 0));
                     vela.Quieta = Ajustes.Leer("Quieta", 0) != 0;
@@ -123,7 +123,7 @@ namespace EnVela
         static Menu CrearMenu()
         {
             var m = new Menu(Sistema.Escala());
-            m.Opcion(Textos.T("Aguantar con la tapa cerrada", "Stay awake with the lid closed"), () => vigilia.ConTapa, delegate { PonerTapa(!vigilia.ConTapa); });
+            m.Opcion(Textos.T("Aguantar con la tapa cerrada", "Stay awake with the lid closed"), () => vigilia.ConTapa, delegate { PonerTapa(vigilia.ConTapa ? 0 : 1); });
             m.Opcion(Textos.T("Dejar la pantalla encendida", "Keep the screen on"), () => vigilia.Pantalla, delegate { PonerPantalla(!vigilia.Pantalla); });
             m.Opcion(Textos.T("Abrir al iniciar sesión", "Open at sign-in"), () => Arranque.Activado, delegate { Arranque.Poner(!Arranque.Activado); });
             m.Raya();
@@ -132,7 +132,9 @@ namespace EnVela
             return m;
         }
 
-        static void PonerTapa(bool si) { vigilia.ConTapa = si; Ajustes.Guardar("Tapa", si ? 1 : 0); }
+        /// <summary>0, no; 1, enchufado; 2, también con batería. Lo último no está en el menú: solo se pide con una orden.</summary>
+        static void PonerTapa(int modo) { AplicarTapa(modo); Ajustes.Guardar("Tapa", modo); }
+        static void AplicarTapa(int modo) { vigilia.SinEnchufar = modo == 2; vigilia.ConTapa = modo != 0; }
         static void PonerPantalla(bool si) { vigilia.Pantalla = si; Ajustes.Guardar("Pantalla", si ? 1 : 0); }
 
         static void Configurar()
@@ -206,7 +208,7 @@ namespace EnVela
                     nota = p.Length > 2 && p[2].Trim() != "" ? p[2].Trim() : null;
                     break;
                 case "apagar": vigilia.Parar(); break;
-                case "tapa": PonerTapa(si); break;
+                case "tapa": PonerTapa(si ? 1 : p.Length > 1 && p[1] == "siempre" ? 2 : 0); break;
                 case "pantalla": PonerPantalla(si); break;
                 case "inicio": Arranque.Poner(si); break;
                 case "llama": vela.Quieta = !si; Ajustes.Guardar("Quieta", si ? 0 : 1); break;
@@ -245,13 +247,16 @@ namespace EnVela
                 default: return Error("orden desconocida: " + p[0]);
             }
             bool activa = vigilia.Activa;
+            string ojo = !vigilia.TapaSuspende ? null : "No está enchufado: si cierra la tapa, el PC se suspende y lo que esté en marcha se para. Díselo al usuario. "
+                + "Si quiere que aguante también así, hasta el 15 % de batería, la orden es: tapa siempre (en una mochila se calienta)";
             return "{\"ok\":true,\"version\":\"" + Version + "\",\"proceso\":" + System.Diagnostics.Process.GetCurrentProcess().Id + ",\"encendida\":" + Json(activa)
                 + ",\"minutos\":" + (vigilia.SinFin ? "null" : ((int)Math.Ceiling(vigilia.Restante.TotalMinutes)).ToString())
                 + ",\"sin_hora\":" + Json(vigilia.SinFin)
                 + ",\"hasta\":" + (activa && !vigilia.SinFin ? "\"" + vigilia.FinUtc.ToLocalTime().ToString("yyyy-MM-ddTHH:mm:ss") + "\"" : "null")
                 + ",\"aviso\":" + (nota == null ? "null" : Comillas(nota)) + ",\"vela\":" + Comillas(vela.Tipo.Nombre)
-                + ",\"tapa\":" + Json(vigilia.ConTapa) + ",\"tapa_ok\":" + Json(vigilia.FalloTapa == null) + ",\"pantalla\":" + Json(vigilia.Pantalla)
+                + ",\"tapa\":" + Json(vigilia.ConTapa) + ",\"tapa_sin_enchufar\":" + Json(vigilia.ConTapa && vigilia.SinEnchufar) + ",\"tapa_ok\":" + Json(vigilia.FalloTapa == null) + ",\"pantalla\":" + Json(vigilia.Pantalla)
                 + ",\"inicio\":" + Json(Arranque.Activado) + ",\"icono_fijado\":" + Json(Ajustes.Leer("Fijado", 0) != 0)
+                + ",\"ojo\":" + (ojo == null ? "null" : Comillas(ojo))
                 + ",\"ultimo_fallo\":" + (ultimoFallo == null ? "null" : Comillas(ultimoFallo)) + "}";
         }
 

@@ -57,6 +57,8 @@ Sin git, los errores, las órdenes para usarla y lo que toca en el sistema: en [
 
 ## Límites
 
+Con la tapa cerrada aguanta si está enchufado. Con batería, solo si se lo pides a tu agente: en una mochila se calienta.
+
 En los portátiles con "Modern Standby" (`powercfg /a` muestra S0), Windows puede suspender el equipo si va con
 batería, aunque la vela esté encendida. Enchufado, no.
 

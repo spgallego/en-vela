@@ -6,7 +6,7 @@ using System.Security.Principal;
 namespace EnVela
 {
     /// <summary>
-    /// Hace que cerrar la tapa no suspenda el PC, solo mientras está enchufado.
+    /// Hace que cerrar la tapa no suspenda el PC mientras está enchufado y, si se pide, tampoco con batería.
     ///
     /// Windows no deja pedir esto "prestado" como la suspensión por inactividad: hay que cambiar el
     /// ajuste del plan de energía, y ese cambio sobrevive a la app. Por eso va con red de seguridad:
@@ -14,7 +14,7 @@ namespace EnVela
     /// minutos o al iniciar sesión, y la app la va aplazando mientras viva. Si la app muere, se cuelga
     /// o se corta la luz, nadie la aplaza y la tarea se cumple.
     ///
-    /// La tarea guarda además el valor original: mientras exista, hay algo pendiente de restaurar.
+    /// La tarea guarda además los valores originales: mientras exista, hay algo pendiente de restaurar.
     /// </summary>
     public class Tapa : IDisposable
     {
@@ -33,6 +33,8 @@ namespace EnVela
         bool puesta;
         Guid plan;
         uint original;
+        bool conPila;           // si se cambia también el ajuste con batería
+        uint? originalPila;     // null si ese no se ha tocado
 
         public Tapa()
         {
@@ -40,29 +42,37 @@ namespace EnVela
             var p = new Suscripcion { Funcion = aviso };
             PowerSettingRegisterNotification(ref EstadoTapa, 2, ref p, out registro);
             // Restos de una ejecución anterior que no terminó bien.
-            if (LeerPendiente(out plan, out original)) Restaurar();
+            if (LeerPendiente()) Restaurar();
         }
 
         public virtual bool Cerrada { get { return cerrada; } }
 
         /// <summary>Devuelve null si ha ido bien, o el motivo por el que no.</summary>
-        public virtual string Poner()
+        /// <param name="conPila">También cuando no está enchufado.</param>
+        public virtual string Poner(bool conPila)
         {
             lock (llave)
             {
+                this.conPila = conPila;
                 try
                 {
                     // Si hay una restauración pendiente, el valor bueno es el suyo y no el actual.
-                    if (!LeerPendiente(out plan, out original))
+                    if (!LeerPendiente())
                     {
                         plan = PlanActivo();
-                        if (PowerReadACValueIndex(IntPtr.Zero, ref plan, ref Botones, ref AccionTapa, out original) != 0)
-                            return Fallo;
-                        if (original == NoHacerNada) return null;   // ya está como hace falta
+                        originalPila = null;
+                        if (PowerReadACValueIndex(IntPtr.Zero, ref plan, ref Botones, ref AccionTapa, out original) != 0) return Fallo;
                     }
+                    if (conPila && originalPila == null)
+                    {
+                        uint v;
+                        if (PowerReadDCValueIndex(IntPtr.Zero, ref plan, ref Botones, ref AccionTapa, out v) != 0) return Fallo;
+                        originalPila = v;
+                    }
+                    if (original == NoHacerNada && (originalPila ?? NoHacerNada) == NoHacerNada) return null;   // ya está como hace falta
                     Programar();
                     puesta = true;
-                    if (Escribir(NoHacerNada)) return null;
+                    if (Escribir(NoHacerNada, Pila)) return null;
                     Restaurar();
                     return Fallo;
                 }
@@ -73,6 +83,9 @@ namespace EnVela
             }
         }
 
+        /// <summary>Cómo debe quedar el ajuste con batería mientras la vela arde.</summary>
+        uint Pila { get { return conPila ? NoHacerNada : originalPila ?? NoHacerNada; } }
+
         static string Fallo { get { return Textos.T("No cierres la tapa", "Keep the lid open"); } }
 
         /// <summary>Aplaza la restauración. Si algo la adelantó (p. ej. una suspensión larga), vuelve a poner el ajuste.</summary>
@@ -80,11 +93,13 @@ namespace EnVela
         {
             lock (llave)
             {
-                if (!puesta) { Poner(); return; }
-                uint v;
+                if (!puesta) { Poner(conPila); return; }
+                uint v, w = Pila;
                 Programar();
-                if (PowerReadACValueIndex(IntPtr.Zero, ref plan, ref Botones, ref AccionTapa, out v) == 0 && v != NoHacerNada)
-                    Escribir(NoHacerNada);
+                if (PowerReadACValueIndex(IntPtr.Zero, ref plan, ref Botones, ref AccionTapa, out v) == 0
+                    && (originalPila == null || PowerReadDCValueIndex(IntPtr.Zero, ref plan, ref Botones, ref AccionTapa, out w) == 0)
+                    && (v != NoHacerNada || w != Pila))
+                    Escribir(NoHacerNada, Pila);
             }
         }
 
@@ -99,15 +114,16 @@ namespace EnVela
         void Restaurar()
         {
             // La tarea solo se borra si el ajuste ha vuelto a su sitio; si no, que lo intente ella.
-            if (Escribir(original)) BorrarTarea();
+            if (Escribir(original, originalPila ?? 0)) BorrarTarea();
             puesta = false;
         }
 
-        bool Escribir(uint valor)
+        bool Escribir(uint enchufado, uint conPila)
         {
-            if (PowerWriteACValueIndex(IntPtr.Zero, ref plan, ref Botones, ref AccionTapa, valor) != 0) return false;
+            bool ok = PowerWriteACValueIndex(IntPtr.Zero, ref plan, ref Botones, ref AccionTapa, enchufado) == 0;
+            if (originalPila != null) ok &= PowerWriteDCValueIndex(IntPtr.Zero, ref plan, ref Botones, ref AccionTapa, conPila) == 0;
             Guid activo = PlanActivo();
-            return PowerSetActiveScheme(IntPtr.Zero, ref activo) == 0;   // sin esto Windows no se entera
+            return PowerSetActiveScheme(IntPtr.Zero, ref activo) == 0 && ok;   // sin esto Windows no se entera
         }
 
         static Guid PlanActivo()
@@ -135,7 +151,7 @@ namespace EnVela
             dynamic t = s.NewTask(0);
             t.RegistrationInfo.Description = Textos.T("Red de seguridad de En vela: devuelve la tapa a su ajuste normal si la app no pudo hacerlo.",
                 "En vela safety net: puts the lid setting back to normal if the app could not.");
-            t.Data = plan + "|" + original;
+            t.Data = plan + "|" + original + (originalPila == null ? "" : "|" + originalPila);
             t.Principal.UserId = yo;
             t.Principal.LogonType = 3;   // con la sesión del usuario, sin permisos especiales
             t.Settings.DisallowStartIfOnBatteries = false;
@@ -150,17 +166,19 @@ namespace EnVela
             // Solo herramientas de Windows: funciona aunque se borre o se mueva la carpeta de la app.
             dynamic a = t.Actions.Create(0);
             a.Path = Path.Combine(Environment.SystemDirectory, "cmd.exe");
-            a.Arguments = "/c powercfg /setacvalueindex " + plan + " " + Botones + " " + AccionTapa + " " + original
+            string cual = " " + plan + " " + Botones + " " + AccionTapa + " ";
+            a.Arguments = "/c powercfg /setacvalueindex" + cual + original + (originalPila == null ? "" : " & powercfg /setdcvalueindex" + cual + originalPila)
                 + " & powercfg /setactive SCHEME_CURRENT & schtasks /delete /tn " + Tarea + " /f";
             s.GetFolder("\\").RegisterTaskDefinition(Tarea, t, 6, null, null, 3);
         }
 
-        static bool LeerPendiente(out Guid plan, out uint original)
+        bool LeerPendiente()
         {
-            plan = Guid.Empty; original = 0;
             try
             {
                 string[] d = ((string)Programador().GetFolder("\\").GetTask(Tarea).Definition.Data).Split('|');
+                uint pila;
+                originalPila = d.Length > 2 && uint.TryParse(d[2], out pila) ? pila : (uint?)null;
                 return Guid.TryParse(d[0], out plan) && uint.TryParse(d[1], out original);
             }
             catch (FileNotFoundException) { return false; }
@@ -206,6 +224,10 @@ namespace EnVela
         static extern uint PowerReadACValueIndex(IntPtr raiz, ref Guid plan, ref Guid sub, ref Guid ajuste, out uint valor);
         [DllImport("powrprof.dll")]
         static extern uint PowerWriteACValueIndex(IntPtr raiz, ref Guid plan, ref Guid sub, ref Guid ajuste, uint valor);
+        [DllImport("powrprof.dll")]
+        static extern uint PowerReadDCValueIndex(IntPtr raiz, ref Guid plan, ref Guid sub, ref Guid ajuste, out uint valor);
+        [DllImport("powrprof.dll")]
+        static extern uint PowerWriteDCValueIndex(IntPtr raiz, ref Guid plan, ref Guid sub, ref Guid ajuste, uint valor);
         [DllImport("powrprof.dll", SetLastError = true)]
         static extern bool SetSuspendState(bool hibernar, bool forzar, bool sinDespertar);
         [DllImport("kernel32.dll")]

@@ -11,7 +11,7 @@
 #   Control.ps1 quitar Cactus              (quita una hecha a medida)
 #   Control.ps1 llama si|no                (que la llama se mueva)
 #   Control.ps1 inicio si|no               (que esté junto al reloj desde que se inicia sesión)
-#   Control.ps1 tapa si|no                 (aguantar con la tapa cerrada, si está enchufado)
+#   Control.ps1 tapa si|no|siempre         (aguantar con la tapa cerrada si está enchufado, nunca, o también con batería)
 #   Control.ps1 pantalla si|no             (que tampoco se apague la pantalla)
 param([string]$Orden = 'estado', [string]$Valor, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Resto)
 
@@ -46,7 +46,8 @@ function Reiniciar {
 }
 
 if ($Orden -notin 'estado', 'encender', 'apagar', 'velas', 'vela', 'anadir', 'quitar', 'llama', 'inicio', 'tapa', 'pantalla') { Fallar "orden desconocida: $Orden" }
-if ($Orden -in 'llama', 'inicio', 'tapa', 'pantalla' -and $Valor -notin 'si', 'no') { Fallar "$Orden necesita si o no" }
+if ($Orden -eq 'tapa' -and $Valor -notin 'si', 'no', 'siempre') { Fallar 'tapa necesita si, no o siempre' }
+if ($Orden -in 'llama', 'inicio', 'pantalla' -and $Valor -notin 'si', 'no') { Fallar "$Orden necesita si o no" }
 if ($Orden -in 'vela', 'anadir', 'quitar' -and -not $Valor) { Fallar "$Orden necesita un nombre" }
 if ($Orden -eq 'encender' -and $Valor -ne 'siempre') {
     # Días, horas y minutos; los minutos pueden ir sin letra solo detrás de las horas (1h30). Lo que sigue es el aviso.

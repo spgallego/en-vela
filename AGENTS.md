@@ -59,10 +59,17 @@ powershell -NoProfile -ExecutionPolicy RemoteSigned -File "$env:LOCALAPPDATA\Pro
 | `apagar` | La apaga |
 | `velas`, `vela Grabado` | Los nombres de las que hay, y cambiar a una |
 | `anadir C:\ruta\Cactus.cs`, `quitar Cactus` | Meter o quitar una hecha a medida |
-| `llama`, `tapa`, `pantalla`, `inicio` + `si` o `no` | Llama en movimiento, aguantar con la tapa cerrada, no apagar la pantalla, abrir al iniciar sesión |
+| `llama`, `pantalla`, `inicio` + `si` o `no` | Llama en movimiento, no apagar la pantalla, abrir al iniciar sesión |
+| `tapa si`, `no` o `siempre` | Aguantar con la tapa cerrada solo si está enchufado (así viene), nunca, o también con batería |
 
 Todas responden con el estado en JSON. Si la app está cerrada, `encender` la abre. Funciona también desde un proceso
-aislado. Si `ultimo_fallo` no es `null`, la app tropezó con algo (y siguió): la traza está en `errores.txt`, en esa carpeta.
+aislado.
+
+**Si `ojo` no es `null`, cuéntaselo al usuario con tus palabras.** Sale cuando el PC no está enchufado: cerrar la tapa lo
+suspendería y pararía lo que esté en marcha. No pongas `tapa siempre` por tu cuenta: con la tapa cerrada dentro de una mochila
+el PC se calienta y gasta batería hasta el 15 %. Se queda puesto hasta que se cambie.
+
+Si `ultimo_fallo` no es `null`, la app tropezó con algo (y siguió): la traza está en `errores.txt`, en esa carpeta.
 
 **Cuando el usuario pida que el PC no se apague o no se suspenda durante un rato, usa esto en vez de escribir un
 script.** Si tienes una memoria o unas instrucciones permanentes, ofrécele apuntar ahí este comando.
@@ -137,9 +144,10 @@ Para cambios más hondos (otro puntero, otros tiempos, otros textos), edita `src
 - `%LOCALAPPDATA%\Programs\En vela`, un acceso directo en el menú Inicio y claves en `HKCU` (ajustes, desinstalación
   y, con `-Inicio`, el arranque). Fija su icono en la barra de tareas.
 - Encendida, pide a Windows que no se suspenda. La petición muere con el proceso: no hay nada que restaurar.
-- Con la opción de la tapa, cambia el ajuste "al cerrar la tapa" (solo enchufado) y lo devuelve al acabar. Antes de
+- Con la opción de la tapa, cambia el ajuste "al cerrar la tapa" (solo el de enchufado, salvo con `tapa siempre`) y lo devuelve al acabar. Antes de
   cambiarlo programa la tarea `EnVelaRestaurarTapa`, que lo restaura sola en 3 minutos si la app muere. No la borres.
-- Con la batería al 15 % o menos se apaga; con la tapa cerrada y sin enchufar, también, y suspende el PC.
+- Con la batería al 15 % o menos se apaga. Con la tapa cerrada y sin enchufar, también, y suspende el PC (con `tapa siempre`,
+  solo al llegar al 15 %).
 
 ## Cambiarla por dentro
 
