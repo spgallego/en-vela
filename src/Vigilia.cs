@@ -14,7 +14,7 @@ namespace EnVela
     }
 
     /// <summary>
-    /// Mantiene el PC despierto hasta una hora concreta.
+    /// Mantiene el PC despierto hasta una hora concreta, o hasta que se apague (DateTime.MaxValue).
     ///
     /// Usa una "petición de energía" de Windows, que pertenece a este proceso: si el proceso
     /// desaparece por lo que sea (cierre, cuelgue, apagón), el kernel la retira y no hay nada que
@@ -59,6 +59,8 @@ namespace EnVela
 
         public bool Activa { get { lock (llave) return activa; } }
         public DateTime FinUtc { get { lock (llave) return fin; } }
+        /// <summary>Encendida sin hora de fin.</summary>
+        public bool SinFin { get { lock (llave) return activa && fin == DateTime.MaxValue; } }
         public Fin UltimoFin { get; private set; }
         public DateTime UltimoFinUtc { get; private set; }
 
@@ -69,6 +71,7 @@ namespace EnVela
                 lock (llave)
                 {
                     if (!activa) return TimeSpan.Zero;
+                    if (fin == DateTime.MaxValue) return TimeSpan.FromMinutes(Tiempos.Siempre);
                     TimeSpan r = fin - ahora();
                     return r > TimeSpan.Zero ? r : TimeSpan.Zero;
                 }
@@ -117,7 +120,7 @@ namespace EnVela
             {
                 DateTime t = ahora();
                 if (finUtc <= t) return Textos.T("Esa hora ya ha pasado.", "That time has already passed.");
-                if (finUtc > t + Maximo) finUtc = t + Maximo;
+                if (finUtc != DateTime.MaxValue && finUtc > t + Maximo) finUtc = t + Maximo;
                 if (!activa)
                 {
                     if (!PowerSetRequest(peticion, Tipo.Sistema))

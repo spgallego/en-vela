@@ -1,14 +1,14 @@
 ﻿# Arranca En vela: compila en memoria los .cs de esta carpeta y saca la vela.
 param(
     [switch]$Oculta,    # solo el icono, sin sacar la vela (asi arranca con Windows)
+    [int]$Tras,         # espera a que termine ese proceso: asi se reinicia
     [string]$Idioma     # opcional: "es" o "en", para no usar el de Windows
 )
 
 $ErrorActionPreference = 'Stop'
 try {
-    $fuentes = 'Textos', 'Tiempos', 'Tipo', 'Vigilia', 'Tapa', 'Pincel', 'Aspecto', 'Arte', 'Manos', 'Dibujo', 'Menu', 'Lienzo', 'Vela', 'Configuracion', 'Oidor', 'App' |
-        ForEach-Object { "$PSScriptRoot\$_.cs" }
-    Add-Type -Path $fuentes -ReferencedAssemblies System.Windows.Forms, System.Drawing, System.Core, Accessibility, Microsoft.CSharp
+    if ($Tras) { Wait-Process -Id $Tras -Timeout 10 -ErrorAction SilentlyContinue }
+    . "$PSScriptRoot\Compilar.ps1"
     if ($Idioma) {
         [EnVela.Textos]::Es = [EnVela.Textos]::EsEspanol($Idioma)
         [Threading.Thread]::CurrentThread.CurrentCulture = $(if ($Idioma -eq 'en') { 'en-US' } else { $Idioma })

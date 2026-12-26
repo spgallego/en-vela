@@ -1,0 +1,32 @@
+# Compila, instala y prueba la versión de Mac en los Mac de GitHub. Deja las fotos en "Artifacts".
+name: Mac
+on:
+  workflow_dispatch:
+  push:
+    paths: ['mac/**', 'taller/estilos/*.js', 'src/arte/**', '.github/workflows/mac.yml']
+permissions:
+  contents: read
+jobs:
+  probar:
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15, macos-26]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Instalar
+        run: |
+          mkdir -p pruebas-mac
+          bash mac/instalar.sh --agente --inicio --oculta >pruebas-mac/instalar.txt 2>errores.txt || { cat pruebas-mac/instalar.txt errores.txt; cp errores.txt pruebas-mac/; sed -n 's/^.*EnVela.swift:\([0-9]*\):\([0-9]*\): error: \(.*\)/::error file=mac\/EnVela.swift,line=\1,col=\2::\3/p' errores.txt; exit 1; }
+          cat pruebas-mac/instalar.txt errores.txt; cp errores.txt pruebas-mac/
+      - name: Probar
+        run: set -o pipefail; bash mac/probar.sh pruebas-mac 2>&1 | tee pruebas-mac/pruebas.txt
+      - name: Desinstalar
+        run: bash mac/desinstalar.sh --todo && test ! -e "$HOME/Applications/En vela.app"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: ${{ matrix.mac }}
+          path: pruebas-mac

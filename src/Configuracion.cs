@@ -10,11 +10,12 @@ namespace EnVela
     /// </summary>
     sealed class Configuracion : Forms.Form
     {
-        const double Hueco = 74, Aire = 16, AltoEstante = 132, AltoNombre = 26, AltoFila = 46;
+        const double Hueco = 74, Aire = 16, Holgado = 118, AltoNombre = 26, AltoFila = 46;
         const int PorFila = 6;
         static readonly int Filas = (Tipo.Todos.Length + PorFila - 1) / PorFila;
 
         readonly float s;
+        readonly double estante;                    // lo alto de cada balda
         readonly Forms.Label nombre;
         bool tuvoFoco;
         readonly Muestra[] muestras = new Muestra[Tipo.Todos.Length];
@@ -32,17 +33,20 @@ namespace EnVela
             TopMost = true;
             KeyPreview = true;
             BackColor = Aspecto.Fondo;
-            ClientSize = new Size(Ent(Hueco * PorFila + 2 * Aire), Ent(14 + AltoEstante * Filas + AltoNombre + 9 + AltoFila + 6));
+            // En una pantalla pequeña, o con muchas velas a medida, las baldas se juntan hasta que caben
+            double resto = 14 + AltoNombre + 9 + AltoFila + 6;
+            estante = Math.Max(60, Math.Min(Holgado, (Forms.Screen.PrimaryScreen.WorkingArea.Height / s - 24 - resto) / Filas));
+            ClientSize = new Size(Ent(Hueco * PorFila + 2 * Aire), Ent(14 + estante * Filas + AltoNombre + 9 + AltoFila + 6));
 
             nombre = new Forms.Label
             {
                 TextAlign = ContentAlignment.MiddleCenter, Font = Aspecto.Letra(13 * s), ForeColor = Aspecto.Suave, UseCompatibleTextRendering = false,
-                Bounds = new Rectangle(0, Ent(14 + AltoEstante * Filas), ClientSize.Width, Ent(AltoNombre))
+                Bounds = new Rectangle(0, Ent(14 + estante * Filas), ClientSize.Width, Ent(AltoNombre))
             };
             for (int i = 0; i < muestras.Length; i++)
             {
                 int cual = i;
-                var m = muestras[i] = new Muestra(Tipo.Todos[i], s, Tipo.Todos[i].Id == elegido) { Bounds = new Rectangle(Ent(Aire + Hueco * (i % PorFila)), Ent(14 + AltoEstante * (i / PorFila)), Ent(Hueco), Ent(AltoEstante)) };
+                var m = muestras[i] = new Muestra(Tipo.Todos[i], s, estante, Tipo.Todos[i].Id == elegido) { Bounds = new Rectangle(Ent(Aire + Hueco * (i % PorFila)), Ent(14 + estante * (i / PorFila)), Ent(Hueco), Ent(estante)) };
                 m.Click += delegate { Elegir(cual); alElegir(Tipo.Todos[cual].Id); };
                 m.MouseEnter += delegate { nombre.Text = Tipo.Todos[cual].Nombre; };
                 m.MouseLeave += delegate { NombrarElegida(); };
@@ -50,7 +54,7 @@ namespace EnVela
             }
             var fila = new Interruptor(Textos.T("Llama en movimiento", "Moving flame"), s, !quieta)
             {
-                Bounds = new Rectangle(Ent(Aire - 6), Ent(14 + AltoEstante * Filas + AltoNombre + 9), ClientSize.Width - 2 * Ent(Aire - 6), Ent(AltoFila))
+                Bounds = new Rectangle(Ent(Aire - 6), Ent(14 + estante * Filas + AltoNombre + 9), ClientSize.Width - 2 * Ent(Aire - 6), Ent(AltoFila))
             };
             fila.Cambio += delegate { alAquietar(!fila.Puesto); };
             Controls.Add(nombre);
@@ -86,7 +90,7 @@ namespace EnVela
         protected override void OnPaint(Forms.PaintEventArgs e)
         {
             using (var b = new SolidBrush(Aspecto.Raya))
-                e.Graphics.FillRectangle(b, Ent(Aire), Ent(14 + AltoEstante * Filas + AltoNombre + 5), Width - 2 * Ent(Aire), Math.Max(1, (int)s));
+                e.Graphics.FillRectangle(b, Ent(Aire), Ent(14 + estante * Filas + AltoNombre + 5), Width - 2 * Ent(Aire), Math.Max(1, (int)s));
         }
 
         // ---- Piezas ------------------------------------------------------------------
@@ -118,6 +122,8 @@ namespace EnVela
         sealed class Muestra : Pieza
         {
             readonly Tipo tipo;
+            readonly Figura f;
+            readonly double cera;
             readonly Bitmap apagada, prendida;
             readonly double e;         // escala de la miniatura
             readonly int[] llama;
@@ -126,29 +132,33 @@ namespace EnVela
             double viva;
             bool encendida;
 
-            public Muestra(Tipo t, float escala, bool si) : base(escala)
+            public Muestra(Tipo t, float escala, double estante, bool si) : base(escala)
             {
-                double cera = t.Base > 0 ? 46 : 58;
+                cera = t.Base > 0 ? 46 : 58;
                 tipo = t;
                 Text = AccessibleName = t.Nombre;
                 AccessibleRole = Forms.AccessibleRole.RadioButton;
                 // Todas a la misma escala, menos las que no cabrían
-                e = s * Math.Min(0.80, Math.Min((AltoEstante - 12) / (t.Alza + cera + 72), (Hueco - 3) / (2 * Math.Max(t.Radio, t.Base))));
+                e = s * Math.Min(0.80, Math.Min((estante - 12) / (t.Alza + cera + 72), (Hueco - 3) / (2 * Math.Max(t.Radio + t.Lejos * .7, t.Base))));
                 if (t.Hechura == Hechura.Pixel) cera = Math.Round(cera * e / Pincel.Gordo(e)) * Pincel.Gordo(e) / e;
-                int w = (int)(Hueco * s), h = (int)(AltoEstante * s), suelo = h - (int)(4 * s);
+                if (t.Estilo != null && t.Estilo.Escalon > 0) cera = Math.Round(cera / t.Estilo.Escalon) * t.Estilo.Escalon;
+                int w = (int)(Hueco * s), h = (int)(estante * s), suelo = h - (int)(4 * s);
                 double cima = suelo - (t.Alza + cera) * e;
-                anchoLlama = (int)(Pincel.AnchoFuego(t) * e); altoLlama = (int)(96 * e); yLlama = (int)(cima + Pincel.PieLlama * e) - altoLlama;
+                f = new Figura(t, e, cera, 0.4) { Oscuro = !Aspecto.Claro, Tiempo = Textos.Duracion(TimeSpan.FromHours(4)) };
+                anchoLlama = (int)(f.AnchoFuego * e); altoLlama = (int)(f.AltoLlama * e); yLlama = (int)(cima + f.Pie * e) - altoLlama;
                 llama = new int[anchoLlama * altoLlama];
 
-                var f = new Figura(t, e, cera, 0.4);
                 var px = new int[f.W * f.H];
                 apagada = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
                 prendida = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
                 using (Graphics g = Graphics.FromImage(prendida))
                 {
-                    var luz = new int[w * w];
-                    Pincel.Luz(luz, w, w);
-                    using (Bitmap b = Aspecto.Imagen(luz, w, w)) g.DrawImageUnscaled(b, 0, (int)(cima - (t.Mecha ? 2 : 34) * e) - w / 2);
+                    if (t.Resplandor > 0)
+                    {
+                        var luz = new int[w * w];
+                        Pincel.Luz(luz, w, w);
+                        using (Bitmap b = Aspecto.Imagen(luz, w, w)) g.DrawImageUnscaled(b, 0, (int)(cima - (t.Mecha ? 2 : 34) * e) - w / 2);
+                    }
                     f.Pintar(px, cera, 1);
                     using (Bitmap b = Aspecto.Imagen(px, f.W, f.H)) g.DrawImageUnscaled(b, (w - f.W) / 2, suelo - f.H);
                 }
@@ -189,7 +199,7 @@ namespace EnVela
             {
                 p.Graphics.Clear(BackColor);
                 p.Graphics.DrawImageUnscaled(encendida ? prendida : apagada, 0, 0);
-                Pincel.Fuego(llama, anchoLlama, altoLlama, e, 3.35, viva, -1, tipo);
+                f.Fuego(llama, anchoLlama, altoLlama, cera, 3.35, viva, -1);
                 using (Bitmap b = Aspecto.Imagen(llama, anchoLlama, altoLlama)) p.Graphics.DrawImageUnscaled(b, (Width - anchoLlama) / 2, yLlama);
                 p.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 Foco(p.Graphics);

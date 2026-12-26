@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<title>En vela</title>
+<style>
+  :root { color-scheme: light dark; }
+  html, body { margin: 0; background: transparent; overflow: hidden; -webkit-user-select: none; user-select: none; font-family: -apple-system, "SF Pro Text", "Segoe UI", sans-serif; }
+  #todo { position: relative; opacity: 0; outline: none; touch-action: none; }
+  canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #rotulo { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; pointer-events: none; padding: 8px 15px; border-radius: 99px; font-size: 14px; color: #1d1d1f; background: rgba(251, 251, 252, .96); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 3px 14px rgba(0, 0, 0, .2); font-variant-numeric: tabular-nums; }
+  #rotulo b { display: inline-block; vertical-align: bottom; max-width: 212px; overflow: hidden; text-overflow: ellipsis; font-size: 15px; font-weight: 600; }
+  #rotulo span { color: #6e6e73; margin-left: 7px; }
+  #rotulo span:empty { display: none; }
+  @media (prefers-color-scheme: dark) { #rotulo { color: #f5f5f7; background: rgba(42, 42, 45, .96); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .18), 0 3px 14px rgba(0, 0, 0, .4); } #rotulo span { color: #a1a1a6; } }
+</style>
+<div id="todo" role="slider" tabindex="0"><canvas id="fijo"></canvas><canvas id="fuego"></canvas><div id="rotulo"><b></b><span></span></div></div>
+<script src="../../taller/estilos/estilos.js"></script>
+<script src="../../taller/estilos/cursores.js"></script>
+<script src="../../taller/estilos/apagar.js"></script>
+<script src="cera.js"></script>
+<script src="muestrario.js"></script>
+<script src="vela.js"></script>
+</html>

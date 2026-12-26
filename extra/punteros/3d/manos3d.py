@@ -2,10 +2,10 @@
 Lo que sustituye al cursor: un mechero para encender y unos dedos que pellizcan la mecha para apagar.
 El origen es la punta del cursor: la boca del mechero, o donde se juntan las yemas.
 
-  blender -b --factory-startup -P taller/manos3d.py -- <carpeta> <muestras> [mechero | mano]
+  blender -b --factory-startup -P extra/punteros/3d/manos3d.py -- <carpeta> <muestras> [mechero | mano]
 """
 import sys, os, math, numpy as np
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'taller'))
 from comun3d import *
 import openvdb
 

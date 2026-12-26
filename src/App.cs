@@ -11,7 +11,7 @@ namespace EnVela
     /// <summary>Vive como un icono junto al reloj. Al pulsarlo sale la vela; con el botón derecho, el menú.</summary>
     public static class App
     {
-        public const string Version = "4.0";
+        public const string Version = "5.0";
         /// <summary>Identidad ante Windows; la misma que lleva el acceso directo del menú Inicio.</summary>
         public const string Id = "EnVela.App";
 
@@ -20,7 +20,9 @@ namespace EnVela
         static Configuracion configuracion;
         static Forms.NotifyIcon icono;
         static Forms.Timer pulso;
-        static string iconoPintado, registro, ultimoFallo;
+        static string iconoPintado, casa, registro, ultimoFallo, nota;
+        /// <summary>Por qué no compilan las velas hechas a medida, o null. Lo pone Compilar.ps1.</summary>
+        public static string FalloMias;
 
         /// <summary>Arranca la app y no vuelve hasta que se sale. La llama EnVela.ps1.</summary>
         public static void Iniciar(string carpeta, bool oculta)
@@ -39,7 +41,9 @@ namespace EnVela
                     return;
                 }
 
+                casa = carpeta;
                 registro = Path.Combine(carpeta, "errores.txt");
+                if (FalloMias != null) Apuntar("velas\\mias", FalloMias);
                 Lamina.Carpeta = Path.Combine(carpeta, "arte");
                 Forms.Application.SetUnhandledExceptionMode(Forms.UnhandledExceptionMode.CatchException);
                 Forms.Application.ThreadException += (o, e) => Tropezar(e.Exception);
@@ -88,15 +92,20 @@ namespace EnVela
         /// </summary>
         static void Tropezar(Exception e)
         {
-            ultimoFallo = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss") + " " + e.GetType().Name + ": " + e.Message;
+            Apuntar(e.GetType().Name + ": " + e.Message, e.ToString());
+            try { vela.Abandonar(); if (vela.Tipo.AMedida) vela.Tipo = Tipo.De(0); } catch (Exception) { }     // si la culpa es de una vela a medida, vuelve la clásica
+        }
+
+        static void Apuntar(string que, string detalle)
+        {
+            ultimoFallo = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss") + " " + (que == "velas\\mias" ? que + ": " + detalle : que);
             try
             {
                 var f = new FileInfo(registro);
                 if (f.Exists && f.Length > 64 * 1024) f.Delete();
-                File.AppendAllText(registro, "En vela " + Version + ", " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\r\n" + e + "\r\n\r\n");
+                File.AppendAllText(registro, "En vela " + Version + ", " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\r\n" + detalle + "\r\n\r\n");
             }
             catch (Exception) { }
-            try { vela.Abandonar(); } catch (Exception) { }
         }
 
         static void Mostrar() { vela.Mostrar(Sistema.CentroIcono(icono)); }
@@ -114,12 +123,12 @@ namespace EnVela
         static Menu CrearMenu()
         {
             var m = new Menu(Sistema.Escala());
-            m.Opcion(Textos.T("Con la tapa cerrada", "With the lid closed"), () => vigilia.ConTapa, delegate { PonerTapa(!vigilia.ConTapa); });
-            m.Opcion(Textos.T("Con la pantalla encendida", "With the screen on"), () => vigilia.Pantalla, delegate { PonerPantalla(!vigilia.Pantalla); });
+            m.Opcion(Textos.T("Aguantar con la tapa cerrada", "Stay awake with the lid closed"), () => vigilia.ConTapa, delegate { PonerTapa(!vigilia.ConTapa); });
+            m.Opcion(Textos.T("Dejar la pantalla encendida", "Keep the screen on"), () => vigilia.Pantalla, delegate { PonerPantalla(!vigilia.Pantalla); });
             m.Opcion(Textos.T("Abrir al iniciar sesión", "Open at sign-in"), () => Arranque.Activado, delegate { Arranque.Poner(!Arranque.Activado); });
             m.Raya();
             m.Opcion(Textos.T("Salir", "Quit"), null, Forms.Application.Exit);
-            m.Opcion(Textos.T("Configuración", "Settings"), null, Configurar);
+            m.Opcion(Textos.T("Configuración…", "Settings…"), null, Configurar);
             return m;
         }
 
@@ -144,9 +153,11 @@ namespace EnVela
         {
             Refrescar();
             Ritmo();
-            if (!vigilia.Activa && vigilia.UltimoFin == Fin.Bateria)
-                icono.ShowBalloonTip(5000, Textos.T("La vela se ha apagado", "The candle went out"),
-                    Textos.T("Queda poca batería.", "Battery is low."), Forms.ToolTipIcon.None);
+            if (vigilia.Activa) return;
+            string suya = nota; nota = null;
+            string fin = Textos.T("La vela se ha consumido", "The candle has burned down");
+            if (vigilia.UltimoFin == Fin.Bateria) Sistema.Avisar(icono, Textos.T("La vela se ha apagado", "The candle went out"), Textos.T("Queda poca batería.", "Battery is low."));
+            else if (vigilia.UltimoFin == Fin.Tiempo) Sistema.Avisar(icono, suya ?? fin, suya == null ? Textos.T("El PC ya puede dormirse.", "Your PC can sleep now.") : fin + ".");
         }
 
         /// <summary>
@@ -181,27 +192,64 @@ namespace EnVela
 
         static string Responder(string orden)
         {
-            string[] p = orden.Split(' ');
+            string[] p = orden.Split(new[] { ' ' }, 3);
             bool si = p.Length > 1 && p[1] == "si";
             switch (p[0])
             {
                 case "estado": break;
                 case "encender":
-                    int min;
-                    if (p.Length < 2 || !int.TryParse(p[1], out min) || min < 1 || min > Tiempos.Maximo) return Error("minutos: de 1 a " + Tiempos.Maximo);
-                    string fallo = vigilia.Activar(DateTime.UtcNow.AddMinutes(min));
+                    int min = 0;
+                    bool siempre = p.Length > 1 && p[1] == "siempre";
+                    if (!siempre && (p.Length < 2 || !int.TryParse(p[1], out min) || min < 1 || min > Tiempos.Maximo)) return Error("minutos: de 1 a " + Tiempos.Maximo + ", o siempre");
+                    string fallo = vigilia.Activar(siempre ? DateTime.MaxValue : DateTime.UtcNow.AddMinutes(min));
                     if (fallo != null) return Error(fallo);
+                    nota = p.Length > 2 && p[2].Trim() != "" ? p[2].Trim() : null;
                     break;
                 case "apagar": vigilia.Parar(); break;
                 case "tapa": PonerTapa(si); break;
                 case "pantalla": PonerPantalla(si); break;
                 case "inicio": Arranque.Poner(si); break;
+                case "llama": vela.Quieta = !si; Ajustes.Guardar("Quieta", si ? 0 : 1); break;
+                case "velas":
+                    return "{\"ok\":true,\"velas\":[" + string.Join(",", Array.ConvertAll(Tipo.Todos, x => Comillas(x.Nombre))) + "]}";
+                case "vela":
+                    string cual = orden.Substring(4).Trim();
+                    Tipo t = Array.Find(Tipo.Todos, x => string.Equals(x.Es, cual, StringComparison.OrdinalIgnoreCase) || string.Equals(x.En, cual, StringComparison.OrdinalIgnoreCase));
+                    if (t == null) return Error("no hay ninguna vela que se llame " + cual + "; mira la orden velas");
+                    if (configuracion != null) configuracion.Close();
+                    vela.Tipo = t; Ajustes.Guardar("Vela", t.Id);
+                    break;
+                // Lo copia la app y no quien lo pide: un agente aislado escribiría en su copia privada de la carpeta
+                case "anadir":
+                    try
+                    {
+                        string de = orden.Substring(6).Trim(), a = Path.Combine(casa, "velas", "mias");
+                        Directory.CreateDirectory(a);
+                        File.WriteAllText(Path.Combine(a, Path.GetFileName(de)), File.ReadAllText(de), new System.Text.UTF8Encoding(true));
+                    }
+                    catch (Exception e) { return Error(e.Message); }
+                    break;
+                case "quitar":
+                    string suyo = Path.Combine(casa, "velas", "mias", Path.GetFileNameWithoutExtension(orden.Substring(6).Trim()) + ".cs");
+                    if (!File.Exists(suyo)) return Error("no hay ninguna vela a medida en " + suyo);
+                    File.Delete(suyo);
+                    break;
+                case "reiniciar":
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "conhost.exe"),
+                        "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy RemoteSigned -File \"" + Path.Combine(casa, "EnVela.ps1") + "\" -Tras " + System.Diagnostics.Process.GetCurrentProcess().Id)
+                        { WindowStyle = System.Diagnostics.ProcessWindowStyle.Minimized, UseShellExecute = true });
+                    var ya = new Forms.Timer { Interval = 150 };
+                    ya.Tick += delegate { ya.Dispose(); Forms.Application.Exit(); };
+                    ya.Start();
+                    break;
                 default: return Error("orden desconocida: " + p[0]);
             }
             bool activa = vigilia.Activa;
-            return "{\"ok\":true,\"version\":\"" + Version + "\",\"encendida\":" + Json(activa)
-                + ",\"minutos\":" + (int)Math.Ceiling(vigilia.Restante.TotalMinutes)
-                + ",\"hasta\":" + (activa ? "\"" + vigilia.FinUtc.ToLocalTime().ToString("yyyy-MM-ddTHH:mm:ss") + "\"" : "null")
+            return "{\"ok\":true,\"version\":\"" + Version + "\",\"proceso\":" + System.Diagnostics.Process.GetCurrentProcess().Id + ",\"encendida\":" + Json(activa)
+                + ",\"minutos\":" + (vigilia.SinFin ? "null" : ((int)Math.Ceiling(vigilia.Restante.TotalMinutes)).ToString())
+                + ",\"sin_hora\":" + Json(vigilia.SinFin)
+                + ",\"hasta\":" + (activa && !vigilia.SinFin ? "\"" + vigilia.FinUtc.ToLocalTime().ToString("yyyy-MM-ddTHH:mm:ss") + "\"" : "null")
+                + ",\"aviso\":" + (nota == null ? "null" : Comillas(nota)) + ",\"vela\":" + Comillas(vela.Tipo.Nombre)
                 + ",\"tapa\":" + Json(vigilia.ConTapa) + ",\"tapa_ok\":" + Json(vigilia.FalloTapa == null) + ",\"pantalla\":" + Json(vigilia.Pantalla)
                 + ",\"inicio\":" + Json(Arranque.Activado) + ",\"icono_fijado\":" + Json(Ajustes.Leer("Fijado", 0) != 0)
                 + ",\"ultimo_fallo\":" + (ultimoFallo == null ? "null" : Comillas(ultimoFallo)) + "}";
@@ -294,6 +342,45 @@ namespace EnVela
         /// <summary>Si Windows tiene los efectos de animación activados.</summary>
         public static bool Animaciones { get { int si = 1; SystemParametersInfo(0x1042, 0, ref si, 0); return si != 0; } }
 
+        /// <summary>Si ese trozo de pantalla es más bien oscuro. Se mira un momento, al salir la vela, y no se guarda.</summary>
+        public static bool FondoOscuro(System.Drawing.Rectangle r)
+        {
+            try
+            {
+                r.Intersect(Forms.Screen.PrimaryScreen.Bounds);
+                using (var b = new System.Drawing.Bitmap(r.Width, r.Height, System.Drawing.Imaging.PixelFormat.Format32bppRgb))
+                {
+                    using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(b)) g.CopyFromScreen(r.Location, System.Drawing.Point.Empty, r.Size);
+                    long suma = 0; int n = 0;
+                    foreach (int p in Aspecto.Pixeles(b)) if (n++ % 7 == 0) suma += 3 * (p >> 16 & 255) + 6 * (p >> 8 & 255) + (p & 255);
+                    return suma * 7 / n < 10 * 118;
+                }
+            }
+            catch (Exception) { return !Aspecto.Claro; }        // sin permiso para mirar: lo que diga el tema
+        }
+
+        /// <summary>Una notificación de Windows, sin sonido. ShowBalloonTip no deja quitárselo.</summary>
+        public static void Avisar(Forms.NotifyIcon icono, string titulo, string texto)
+        {
+            IntPtr ventana; int id;
+            if (!Interior(icono, out ventana, out id)) return;
+            var d = new Notificacion { Tam = Marshal.SizeOf(typeof(Notificacion)), Ventana = ventana, Id = id, Que = 0x10, Titulo = Corto(titulo, 63), Texto = Corto(texto, 255), Modo = 0x10 | 0x80 };
+            Shell_NotifyIcon(1, ref d);
+        }
+
+        static string Corto(string t, int n) { return t.Length <= n ? t : t.Substring(0, n - 1) + "…"; }
+
+        /// <summary>La ventana y el número con los que Windows conoce el icono: WinForms no los da.</summary>
+        static bool Interior(Forms.NotifyIcon icono, out IntPtr ventana, out int id)
+        {
+            var f = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var v = typeof(Forms.NotifyIcon).GetField("window", f);
+            var n = typeof(Forms.NotifyIcon).GetField("id", f);
+            ventana = v == null || n == null ? IntPtr.Zero : ((Forms.NativeWindow)v.GetValue(icono)).Handle;
+            id = ventana == IntPtr.Zero ? 0 : (int)n.GetValue(icono);
+            return ventana != IntPtr.Zero;
+        }
+
         /// <summary>Si esa ventana es la que está usando la persona.</summary>
         public static bool Delante(IntPtr ventana) { return GetForegroundWindow() == ventana; }
 
@@ -330,12 +417,9 @@ namespace EnVela
         /// <summary>Dónde está el icono en la barra (o la flecha, si Windows lo tiene escondido), en píxeles.</summary>
         public static double? CentroIcono(Forms.NotifyIcon icono)
         {
-            // WinForms no lo da: hay que preguntarle a Windows con la ventana y el número internos del icono.
-            var f = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-            var v = typeof(Forms.NotifyIcon).GetField("window", f);
-            var n = typeof(Forms.NotifyIcon).GetField("id", f);
-            if (v == null || n == null) return null;
-            var q = new Icono { Tam = Marshal.SizeOf(typeof(Icono)), Ventana = ((Forms.NativeWindow)v.GetValue(icono)).Handle, Id = (int)n.GetValue(icono) };
+            IntPtr ventana; int id;
+            if (!Interior(icono, out ventana, out id)) return null;
+            var q = new Icono { Tam = Marshal.SizeOf(typeof(Icono)), Ventana = ventana, Id = id };
             Rectangulo r;
             return Shell_NotifyIconGetRect(ref q, out r) == 0 && r.Der > r.Izq ? (r.Izq + r.Der) / 2.0 : (double?)null;
         }
@@ -375,6 +459,19 @@ namespace EnVela
         struct Icono { public int Tam; public IntPtr Ventana; public int Id; public Guid Guid; }
         [StructLayout(LayoutKind.Sequential)]
         struct Rectangulo { public int Izq, Arr, Der, Aba; }
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct Notificacion
+        {
+            public int Tam; public IntPtr Ventana; public int Id, Que, Mensaje; public IntPtr Dibujo;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Rotulo;
+            public int Estado, Mascara;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string Texto;
+            public int Plazo;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string Titulo;
+            public int Modo; public Guid Guid; public IntPtr DibujoGrande;
+        }
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        static extern bool Shell_NotifyIcon(int orden, ref Notificacion d);
         [DllImport("shell32.dll")]
         static extern int Shell_NotifyIconGetRect(ref Icono i, out Rectangulo r);
     }

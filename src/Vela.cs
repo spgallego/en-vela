@@ -13,7 +13,7 @@ namespace EnVela
     /// </summary>
     sealed class Vela : IDisposable
     {
-        const double Ancho = 540, Alto = 616, Centro = Ancho / 2;
+        const double Ancho = 540, Alto = 530, Centro = Ancho / 2;
         const int Fluido = 12, Tranquilo = 50, Vistazo = 80;   // ms entre fotogramas: al moverse, solo la llama, sin foco
         const int Ausente = 60 * 1000;                         // sin tocar el PC un minuto, la llama deja de gastar
 
@@ -24,13 +24,14 @@ namespace EnVela
         readonly Forms.Timer reloj = new Forms.Timer();
 
         // Capas en píxeles; solo existen mientras la vela está a la vista
-        readonly int ladoLuz, altoLlama;
-        int anchoLlama;
+        readonly int ladoLuz;
+        int anchoLlama, altoLlama;
         Figura figura;
         Manos manos;
         int[] luz, cera, llama, detras, rotulo;
         int anchoRotulo, altoRotulo;
         string textoRotulo, escena, ceraDibujada;
+        bool oscuro;                       // si detrás de la vela hay algo oscuro
 
         // Lo que se mueve va con muelles: valor, velocidad y destino
         double alto, vAlto, altoObj, hundida, vHundida, hundidaObj, viva, vViva, brillo, visto, vaiven;
@@ -40,7 +41,7 @@ namespace EnVela
         enum Zona { Fuera, Cera, Fuego }
         enum Gesto { Ninguno, Encender, Apagar }
         Zona zona;                         // sobre qué está el ratón
-        Gesto gesto;                       // lo que hacen el mechero o los dedos desde que se pulsa en la mecha
+        Gesto gesto;                       // lo que hacen el mechero o el apagavelas desde que se pulsa en la mecha
         bool gestoHecho;
         DateTime gestoDesde;
         Tipo tipo;
@@ -64,7 +65,6 @@ namespace EnVela
             Tipo = Tipo.De(0);
             w = new Superficie(this, Ent(Ancho), Ent(Alto));
             ladoLuz = Ent(Pincel.LadoLuz);
-            altoLlama = Ent(Pincel.AltoLlama);
 
             reloj.Tick += delegate { Cuadro(); };
             menu.Closed += delegate { if (w.Visible) w.BeginInvoke(new Action(delegate { if (Forms.Form.ActiveForm != w) Ocultar(); })); };
@@ -97,10 +97,10 @@ namespace EnVela
 
         int Ent(double unidades) { return (int)Math.Round(unidades * s); }
 
-        // Lo que se puede tocar, medido desde la mecha. La llama y la mecha, aparte: ahí se enciende y se apaga con la mano.
+        // Lo que se puede tocar, medido desde la mecha. La llama y la mecha, aparte: ahí se enciende con el mechero y se apaga con el apagavelas.
         const double AnchoFuego = 20;
         double AltoFuego { get { return vigilia.Activa ? 74 : 44; } }
-        double AnchoCera { get { return Math.Max(tipo.Radio, 12) + 13; } }
+        double AnchoCera { get { return Math.Max(tipo.Radio + tipo.Lejos, 12) + 13; } }
 
         Zona Donde(Point p)
         {
@@ -133,7 +133,10 @@ namespace EnVela
                 // Quien nunca la ha estirado ve cómo da un pequeño estirón: así se entiende sin decirlo.
                 if (Ajustes.Leer("Estirada", 0) == 0 && !vigilia.Activa) Tras(650, delegate { if (!arrastrando && !vigilia.Activa) vAlto = 210; });
             }
+            if (!w.Visible && tipo.Estilo != null && tipo.Estilo.MiraFondo)
+                oscuro = Sistema.FondoOscuro(new Rectangle(w.Left + w.Pw / 2 - Ent(44), w.Bottom - Ent(alto + 60), Ent(88), Ent(alto + 60)));
             Reservar();
+            figura.Oscuro = oscuro;
             antes = DateTime.UtcNow;
             Pintar(antes, false, false);
             w.Show();
@@ -166,7 +169,8 @@ namespace EnVela
             w.Reservar();
             if (luz == null) { luz = new int[ladoLuz * ladoLuz]; Pincel.Luz(luz, ladoLuz, ladoLuz); }
             figura = new Figura(tipo, s, Tiempos.AltoMax + 26);
-            anchoLlama = Ent(Pincel.AnchoFuego(tipo));
+            anchoLlama = Ent(figura.AnchoFuego);
+            altoLlama = Ent(figura.AltoFuego);
             cera = new int[figura.W * figura.H];
             llama = new int[anchoLlama * altoLlama];
             detras = new int[anchoLlama * altoLlama];
@@ -200,7 +204,7 @@ namespace EnVela
         void Encender()
         {
             if (minutos <= 0) minutos = Ajustes.Leer("Minutos", 120);
-            string fallo = vigilia.Activar(DateTime.UtcNow.AddMinutes(minutos)) ?? vigilia.FalloTapa;
+            string fallo = vigilia.Activar(minutos >= Tiempos.Siempre ? DateTime.MaxValue : DateTime.UtcNow.AddMinutes(minutos)) ?? vigilia.FalloTapa;
             if (fallo != null) Avisar(fallo);
         }
 
@@ -217,7 +221,7 @@ namespace EnVela
             minutos = min;
             altoObj = Tiempos.Alto(min);
             if (min == 0) { if (vigilia.Activa) vigilia.Parar(); return; }
-            Ajustes.Guardar("Minutos", min);
+            if (min < Tiempos.Siempre) Ajustes.Guardar("Minutos", min);     // sin hora, solo si se pide cada vez
             Ajustes.Guardar("Estirada", 1);
             Encender();
         }
@@ -226,7 +230,7 @@ namespace EnVela
         {
             int min = Tiempos.Vecino(MinutosAhora(), sentido);
             if (vigilia.Activa) Dejar(min);
-            else { minutos = Math.Max(15, min); altoObj = Tiempos.Alto(minutos); }
+            else { minutos = Math.Max(5, min); altoObj = Tiempos.Alto(minutos); }
             Arrancar();
         }
 
@@ -271,9 +275,9 @@ namespace EnVela
             movida = true;
             double a = altoRaton + sube;
             minutos = Tiempos.Minutos(a);
-            // Al llegar a los topes cede un poco, como una goma; pasadas las 12 h, encaja en cada escalón
+            // Al llegar a los topes cede un poco, como una goma; pasadas las 12 h, encaja arriba del todo
             if (a > Tiempos.AltoMax) a = Tiempos.AltoMax + 24 * (1 - Math.Exp(-(a - Tiempos.AltoMax) / 60));
-            else if (a > Tiempos.AltoCorto + Tiempos.Escalon / 2) a = Tiempos.Alto(minutos) + 0.3 * (a - Tiempos.Alto(minutos));
+            else if (a > Tiempos.AltoCorto) a = Tiempos.Alto(minutos) + 0.3 * (a - Tiempos.Alto(minutos));
             else if (a < Tiempos.AltoMin) a = Tiempos.AltoMin - 6 * (1 - Math.Exp(-(Tiempos.AltoMin - a) / 20));
             altoObj = a;
             Arrancar();
@@ -287,15 +291,15 @@ namespace EnVela
             else if (gesto == Gesto.Ninguno) Tocar();
             else
             {
-                // Aunque el clic sea un visto y no visto, que dé tiempo a que se cierren los dedos o a que prenda el mechero
-                int falta = (gesto == Gesto.Apagar ? Pellizco : Chispazo) - (int)(DateTime.UtcNow - gestoDesde).TotalMilliseconds;
+                // Aunque el clic sea un visto y no visto, que dé tiempo a que baje el apagavelas o a que prenda el mechero
+                int falta = (gesto == Gesto.Apagar ? Tapado : Chispazo) - (int)(DateTime.UtcNow - gestoDesde).TotalMilliseconds;
                 if (falta > 5 && Sistema.Animaciones) { Tras(falta, Rematar); return; }
                 Rematar();
             }
             Actualizar();
         }
 
-        const int Pellizco = 120, Chispazo = 190;      // ms
+        const int Tapado = 120, Chispazo = 190;      // ms
 
         void Rematar()
         {
@@ -309,7 +313,7 @@ namespace EnVela
             Actualizar();
         }
 
-        /// <summary>Pone el puntero que toca: mano normal en la cera, y en la mecha, el mechero o los dedos.</summary>
+        /// <summary>Pone el puntero que toca: mano normal en la cera, y en la mecha, el mechero o el apagavelas.</summary>
         void Apuntar(DateTime t)
         {
             if (cera == null) return;
@@ -320,9 +324,9 @@ namespace EnVela
             else
             {
                 if (manos == null) manos = new Manos(s);
-                if (gesto == Gesto.Apagar) c = manos.Dedos(gestoHecho ? (ms < 260 ? 1 : 1 - (ms - 260) / 160) : ms / Pellizco);
+                if (gesto == Gesto.Apagar) c = manos.Apagavelas(gestoHecho ? (ms < 260 ? 1 : 1 - (ms - 260) / 160) : ms / Tapado);
                 else if (gesto == Gesto.Encender) c = manos.Mechero(gestoHecho && ms > 240 ? -1 : (int)(ms / 65));
-                else c = vigilia.Activa ? manos.Dedos(0) : manos.Mechero(-1);
+                else c = vigilia.Activa ? manos.Apagavelas(0) : manos.Mechero(-1);
             }
             if (w.Cursor != c) w.Cursor = c;
         }
@@ -397,7 +401,7 @@ namespace EnVela
                 || (activa ? Math.Abs(viva - 1) > 0.01 || Math.Abs(vViva) > 0.05 || brillo < 0.985 : viva > 0 || brillo > 0) || (visto > 0 && visto < 1);
             // Lo quieto no gasta: sin nada que mover el reloj se para, y lo despierta el ratón o el pulso de la app
             if (seMueve || humo) reloj.Interval = Fluido;
-            else if (danza) reloj.Interval = Tranquilo;
+            else if (danza) reloj.Interval = tipo.Estilo != null ? Math.Max(Tranquilo, tipo.Estilo.Ritmo) : Tranquilo;
             else if (sinFoco) reloj.Interval = Vistazo;
             else if (hayAviso || (activa && ver && zona == Zona.Fuera)) reloj.Interval = 250;
             else reloj.Stop();
@@ -406,15 +410,17 @@ namespace EnVela
         void Pintar(DateTime t, bool humo, bool hayAviso)
         {
             double a = Math.Max(4, Math.Round(alto * s * 2) / (s * 2));   // a medio píxel: más fino no se nota
-            if (tipo.Hechura == Hechura.Pixel) { double c = Pincel.Gordo(s) / s; a = Math.Max(2, Math.Round(a / c)) * c; }
+            double salto = tipo.Hechura == Hechura.Pixel ? Pincel.Gordo(s) / s : tipo.Estilo != null ? tipo.Estilo.Escalon : 0;
+            if (salto > 0) a = Math.Max(2, Math.Round(a / salto)) * salto;
             double br = Math.Round(brillo * 128) / 128, cima = Alto - a - tipo.Alza;
             bool activa = vigilia.Activa;
             int baja = Ent(hundida), opaca = (int)(visto * 256);
             if (opaca > 0) Rotular(hayAviso);
 
             // Si solo se mueve la llama, basta con reponer lo que tiene detrás y pintarla encima
-            int xl = (w.Pw - anchoLlama) / 2, yl = Ent(cima + Pincel.PieLlama) - altoLlama + baja;
-            string suCera = a + "|" + br, ahora = suCera + "|" + activa + "|" + baja + "|" + opaca + "|" + textoRotulo;
+            int xl = (w.Pw - anchoLlama) / 2, yl = Ent(cima + figura.Pie) - altoLlama + baja;
+            if (tipo.Estilo != null && tipo.Estilo.DiceTiempo) figura.Tiempo = CuantoQueda();
+            string suCera = a + "|" + br + "|" + figura.Tiempo, ahora = suCera + "|" + activa + "|" + baja + "|" + opaca + "|" + textoRotulo;
             bool todo = ahora != escena;
             if (todo)
             {
@@ -428,16 +434,16 @@ namespace EnVela
                     int medio = Ent(y < alCuerpo ? AnchoFuego : y < aLaBase ? AnchoCera : Math.Max(AnchoCera, tipo.Base + 4));
                     for (int x = w.Pw / 2 - medio; x < w.Pw / 2 + medio; x++) w.Px[y * w.Pw + x] = 0x01000000;
                 }
-                w.Encima(luz, ladoLuz, ladoLuz, (w.Pw - ladoLuz) / 2, Ent(cima - (tipo.Mecha ? 2 : 34)) - ladoLuz / 2 + baja, (int)(br * (tipo.Hechura == Hechura.Neon ? 110 : 256)));
+                w.Encima(luz, ladoLuz, ladoLuz, (w.Pw - ladoLuz) / 2, Ent(cima - (tipo.Mecha ? 2 : 34)) - ladoLuz / 2 + baja, (int)(br * 256 * tipo.Resplandor));
                 w.Encima(cera, figura.W, figura.H, (w.Pw - figura.W) / 2, w.Ph - figura.H + baja, 256);
                 if (opaca > 0)
-                    w.Encima(rotulo, anchoRotulo, altoRotulo, Ent(Centro - Math.Max(tipo.Radio, tipo.Mecha ? 26 : 0) - 2 - 6 * (1 - visto)) - anchoRotulo, Ent(Math.Min(Alto - 50, cima - 17) - 14) + baja, opaca);
+                    w.Encima(rotulo, anchoRotulo, altoRotulo, Ent(Centro - Math.Max(tipo.Radio, tipo.Vuelo) - 2 - 6 * (1 - visto)) - anchoRotulo, Ent(Math.Min(Alto - 50, cima - 17) - 14) + baja, opaca);
                 Copiar(xl, yl, 0, true);
             }
             // Lo alto del lienzo solo hace falta para el humo
-            int desde = humo ? 0 : altoLlama - Ent(96);
+            int desde = humo ? 0 : Math.Max(0, altoLlama - Ent(figura.AltoLlama));
             if (!todo) Copiar(xl, yl, desde, false);
-            Pincel.Fuego(llama, anchoLlama, altoLlama, s, vaiven + 3, viva, humo ? (t - apagadaUtc).TotalSeconds : -1, tipo);
+            figura.Fuego(llama, anchoLlama, altoLlama, a, vaiven + 3, viva, humo ? (t - apagadaUtc).TotalSeconds : -1);
             w.Encima(llama, anchoLlama, altoLlama, xl, yl, 256, desde);
             if (todo) w.Volcar(0, 0, w.Pw, w.Ph); else w.Volcar(xl, yl + desde, anchoLlama, altoLlama - desde);
         }
@@ -450,6 +456,8 @@ namespace EnVela
                 else Array.Copy(detras, f * anchoLlama, w.Px, (y + f) * w.Pw + x, anchoLlama);
         }
 
+        string CuantoQueda() { return Textos.Duracion(vigilia.Activa && !arrastrando ? vigilia.Restante : TimeSpan.FromMinutes(minutos)); }
+
         /// <summary>El tiempo y la hora de fin.</summary>
         void Rotular(bool hayAviso)
         {
@@ -457,9 +465,10 @@ namespace EnVela
             string c, h = "";
             if (hayAviso) c = aviso;
             else if (minutos == 0 && !activa) c = Textos.T("Apagar", "Off");
+            else if (activa ? vigilia.SinFin : minutos >= Tiempos.Siempre) c = Textos.T("Hasta que la apagues", "Until you blow it out");
             else
             {
-                c = Textos.Duracion(activa ? vigilia.Restante : TimeSpan.FromMinutes(minutos));
+                c = CuantoQueda();
                 h = Textos.Cuando(activa ? vigilia.FinUtc : DateTime.UtcNow.AddMinutes(minutos));
             }
             if (rotulo != null && textoRotulo == c + "|" + h) return;
@@ -487,7 +496,7 @@ namespace EnVela
                 public override void DoDefaultAction() { v.Tocar(); v.Actualizar(); }
                 public override string Value
                 {
-                    get { return Textos.Duracion(TimeSpan.FromMinutes(v.MinutosAhora())) + (v.vigilia.Activa ? ", " + Textos.Hasta(v.vigilia.FinUtc) : ""); }
+                    get { return (v.MinutosAhora() >= Tiempos.Siempre ? "" : Textos.Duracion(TimeSpan.FromMinutes(v.MinutosAhora()))) + (v.vigilia.Activa ? ", " + Textos.Hasta(v.vigilia.FinUtc) : ""); }
                     set { }
                 }
             }

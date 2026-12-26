@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Elige tu vela</title>
+<meta name="claude:search" content="Página para elegir el aspecto de En vela, una vela de escritorio que mantiene el PC despierto. Se prueba la vela sobre un escritorio dibujado, se comparan decenas de estilos gráficos, un mechero y varias formas de apagarla, escalas de tiempo y textos del menú en español e inglés, y se copia la elección. Muestrario, galería de estilos, moodboard interactivo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#19111d);--ink:light-dark(#22121a,#f7eef2);--soft:light-dark(#6d5a63,#bba8b2);--line:light-dark(#e6dde1,#3a2b40);--cera:light-dark(#9d1c2f,#ff8d98);--sobre:light-dark(#ffffff,#2a0b12);--yema:#ffc02e;--panel:light-dark(#faf5f6,#241929)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:120px}
+h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;line-height:1.08;margin:0;font-weight:700;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,50px)}h2{font-size:clamp(27px,3.4vw,36px)}h3{font-size:18px;font-weight:600}
+p{margin:0;max-width:66ch}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yema);outline-offset:2px}
+.banda{padding:clamp(36px,5vw,64px) max(5vw,16px)}
+.dentro{max-width:1240px;margin:auto;display:grid;gap:22px}
+.entra{display:grid;gap:8px}.entra p{color:var(--soft)}
+
+/* El escritorio */
+#mesa{position:relative;height:clamp(560px,78vh,680px);overflow:hidden;isolation:isolate;background:linear-gradient(var(--c1),var(--c2) 62%,var(--c3));color:var(--sobreCielo);--c1:#2a1638;--c2:#7a2f4f;--c3:#e58a5c;--m1:#5b2747;--m2:#3b1a37;--m3:#231027;--sobreCielo:#fff;--barra:rgba(32,20,38,.88);--letra:#fff}
+#mesa.dia{--c1:#8fc7e8;--c2:#cfe7ee;--c3:#fff1d6;--m1:#a9cdbd;--m2:#7bb097;--m3:#4f8a74;--sobreCielo:#14242c;--barra:rgba(246,248,250,.92);--letra:#1b1b1f}
+#mesa>svg{position:absolute;inset:auto 0 48px;width:100%;height:46%;z-index:-1}
+#mesa header{position:absolute;left:max(5vw,16px);top:clamp(22px,4vw,44px);width:min(420px,calc(100% - 32px));display:grid;gap:12px;z-index:2}
+#mesa header p{font-size:17px;max-width:36ch}#mesa header #marcadas{font-size:14px;line-height:1.4;max-width:none}
+.mandos{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pil{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--barra);color:var(--letra);font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.pil[aria-pressed=true]{background:var(--yema);color:#2a1500}
+#mesa canvas{position:absolute;touch-action:none}
+#escena{right:0;bottom:48px}
+#puntero{left:0;top:0;pointer-events:none;z-index:4;display:none}
+#rotulo{position:absolute;padding:7px 16px;border-radius:20px;background:light-dark(#fbfbfc,#2a2a2d);color:light-dark(#1d1d1f,#f5f5f7);font:600 17px/1.4 "Segoe UI Variable Display","Segoe UI",sans-serif;white-space:nowrap;box-shadow:0 3px 14px rgba(0,0,0,.24);pointer-events:none;z-index:3}
+#rotulo span{font-weight:400;font-size:14px;opacity:.65;margin-left:8px}
+#barra{position:absolute;inset:auto 0 0;height:48px;background:var(--barra);color:var(--letra);display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:0 14px;font:13px/1.25 "Segoe UI",sans-serif;z-index:1}
+#barra i{width:24px;height:24px;border-radius:6px;flex:none}
+#barra .medio{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:14px}
+#barra time{text-align:right}
+
+/* Estilos */
+.fila{display:flex;gap:8px;overflow-x:auto;padding:3px;margin:-3px;scrollbar-width:thin}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:none;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
+.vela{position:relative;border-radius:18px;overflow:hidden;background:var(--suelo);color:var(--enSuelo);display:grid}
+.noche{--suelo:#231829;--enSuelo:#fff;--tenue:#c9b6c4}.dia{--suelo:#eef1f0;--enSuelo:#1d1a1e;--tenue:#5e5960}
+.vela>.ver{border:0;background:none;padding:0;text-align:left;display:grid;color:inherit}
+.vela canvas{width:100%;display:block}
+.vela .txt{padding:2px 52px 14px 14px;display:grid}
+.vela b{font:600 17px/1.25 Gabarito,sans-serif}.vela small{font-size:13.5px;line-height:1.35;color:var(--tenue)}
+.vela.en{box-shadow:inset 0 0 0 3px var(--yema)}
+.gusta{position:absolute;right:6px;bottom:8px;width:44px;height:44px;border:0;background:none;color:var(--tenue);display:grid;place-items:center}
+.gusta svg{width:24px;fill:none;stroke:currentColor;stroke-width:2}
+.gusta[aria-pressed=true]{color:#ff5468}.gusta[aria-pressed=true] svg{fill:currentColor}
+
+/* Elegir una de varias */
+.ops{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+#punteros{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.op{border-radius:18px;background:var(--panel);display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;position:relative}
+.op.si{box-shadow:0 0 0 3px var(--yema)}
+.op .cuerpo{padding:16px 18px;display:grid;gap:6px;align-content:start}
+.op p{font-size:15.5px;color:var(--soft)}
+.op>button{margin:0 18px 18px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
+.op.si>button{background:var(--yema);border-color:var(--yema);color:#2a1500}
+.rec{display:inline-block;font-size:13px;font-weight:600;color:var(--sobre);background:var(--cera);border-radius:8px;padding:2px 9px;margin-left:8px;vertical-align:2px;font-family:Figtree,sans-serif}
+.op canvas{width:100%;display:block;background:var(--suelo)}
+.sobre{background:var(--panel)}.sobre .op{background:var(--bg)}.pega{background:light-dark(#9d1c2f,#6b1424);color:#fff}.pega .entra p{color:inherit;opacity:.92}.pega h2{color:inherit}
+.pega .op{background:var(--bg);color:var(--ink)}
+.aviso{margin:18px 18px 0;padding:14px 16px;border-radius:10px;background:light-dark(#f3f3f5,#2c2c30);color:light-dark(#1b1b1f,#fff);font:14px/1.4 "Segoe UI",sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.16);min-height:92px;display:grid;gap:3px;align-content:center}
+.aviso b{font-size:15px}.aviso.nada{background:none;box-shadow:none;border:2px dashed var(--line);color:var(--soft);text-align:center}
+.menus{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,218px),1fr));gap:12px;padding:18px 18px 0}
+.menu{background:light-dark(#fbfbfc,#2a2a2d);color:light-dark(#1d1d1f,#f5f5f7);border-radius:9px;padding:5px;box-shadow:0 6px 20px rgba(0,0,0,.18);font:14px/1.3 "Segoe UI",sans-serif;display:grid;align-content:start}
+.menu div,.menu label{display:grid;grid-template-columns:1fr 20px;gap:6px;align-items:center;min-height:34px;padding:2px 8px}
+.menu hr{border:0;border-top:1px solid light-dark(#e6e6e9,#424246);margin:4px 8px;width:auto}
+.menu input{width:100%;min-height:32px;font-size:16px;border:0;border-bottom:1.5px dashed var(--soft);background:none;padding:2px 0}
+.idioma{font-size:13.5px;font-weight:600;color:var(--soft);margin:0 0 4px 4px}
+.anchas{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}td:first-child{color:var(--soft)}
+.agente{display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));column-gap:32px}
+.agente div{padding:14px 0;border-top:1px solid color-mix(in srgb,currentColor 28%,transparent);display:grid;gap:3px}
+.agente q{font:600 18px/1.3 Gabarito,sans-serif;quotes:"«" "»"}.agente span{font-size:15px;opacity:.88}
+
+#pie{position:fixed;inset:auto 0 0;background:var(--ink);color:var(--bg);z-index:9;padding:12px max(5vw,16px) max(12px,env(safe-area-inset-bottom))}
+#pie .dentro{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:14px}
+#pie output{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pie input{min-height:44px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--bg) 35%,transparent);background:none;padding:0 14px;width:100%}
+#pie input::placeholder{color:color-mix(in srgb,var(--bg) 65%,transparent)}
+#pie button{min-height:44px;border:0;border-radius:12px;background:var(--yema);color:#2a1500;font-weight:600;padding:0 20px}
+#copia{position:fixed;inset:auto 16px 90px;z-index:10;max-width:560px;margin:auto;padding:16px;border-radius:14px;background:var(--panel);box-shadow:0 10px 40px rgba(0,0,0,.35);display:grid;gap:10px}#copia[hidden]{display:none}
+#copia textarea{width:100%;height:170px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px;font-size:16px}
+@media(max-width:760px){#pie .dentro{grid-template-columns:1fr auto}#pie input{grid-row:2;grid-column:1/-1}body{padding-bottom:170px}#barra .medio i:nth-child(n+4){display:none}#barra .medio{left:86px}#copia{bottom:150px}#mesa header p{font-size:16px}table{font-size:14.5px}}
+</style>
+</head>
+<body>
+<section id="mesa" class="noche" aria-label="Escritorio de prueba">
+  <svg viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--m1)" d="M0 150Q150 60 330 120T700 90T1010 60T1200 120V300H0Z"/><path fill="var(--m2)" d="M0 210Q220 120 430 190T860 160T1200 200V300H0Z"/><path fill="var(--m3)" d="M0 262Q260 200 560 250T1200 240V300H0Z"/></svg>
+  <header>
+    <h1>Elige tu vela</h1>
+    <p id="ayuda">Estírala, enciéndela en la mecha y apágala en la llama. Está a tamaño real.</p>
+    <div class="mandos"><button class="pil" id="antes" aria-label="Vela anterior">←</button><button class="pil" id="nombre"></button><button class="pil" id="luego" aria-label="Vela siguiente">→</button></div>
+    <div class="mandos"><button class="pil" id="noche" aria-pressed="true">De noche</button><button class="pil" id="dia" aria-pressed="false">De día</button></div>
+    <p id="marcadas"></p>
+  </header>
+  <canvas id="escena" role="slider" tabindex="0" aria-label="Vela" aria-valuemin="0" aria-valuemax="100"></canvas>
+  <div id="rotulo"></div>
+  <canvas id="puntero"></canvas>
+  <div id="barra"><div class="medio"><i style="background:conic-gradient(#2f8bf0 25%,#1f6fd1 0 50%,#2f8bf0 0 75%,#4aa3ff 0)"></i><i style="background:#f3b33d"></i><i style="background:#2f9e6b"></i><i style="background:#d9485a"></i><i style="background:#6b5bd6"></i></div><svg id="tray" width="16" height="24" viewBox="0 0 16 24" aria-hidden="true"><rect x="4.5" y="11" width="7" height="12" rx="1" fill="currentColor"/><path d="M8 1C5 5 5 9 8 9.500S11 5 8 1Z" fill="#ff9d1f"/></svg><time id="hora"></time></div>
+</section>
+
+<section class="banda"><div class="dentro">
+  <div class="entra"><h2>La misma vela, dibujada de 25 maneras</h2><p>Nada de conceptos nuevos: una vela normal en estilos que no se parecen entre sí, y siete esbeltas de cera. Toca una para verla en el escritorio y marca las que quieras. Se suman a las que ya tienes.</p></div>
+  <div class="fila" id="filtros" role="group" aria-label="Filtrar estilos"></div>
+  <div id="galeria" class="noche"></div>
+</div></section>
+
+<section class="banda sobre"><div class="dentro">
+  <div class="entra"><h2>El mechero se queda. ¿Y para apagar?</h2><p>Los dedos de antes, fuera. Cuatro ideas con el mismo trazo que el mechero; la que elijas se usa arriba, en el escritorio.</p></div>
+  <div class="ops" id="punteros"></div>
+</div></section>
+
+<section class="banda pega"><div class="dentro">
+  <div class="entra"><h2>Una semana a mano sobra</h2><p>Debí decírtelo antes. Nueve paradas de 18 horas a 7 días alargan la vela para algo que casi nadie elige estirando. Pasado un día, lo normal es pensar en una fecha, y eso se dice mejor con palabras. Un agente ya puede: <b>encender 3d</b>.</p></div>
+  <div class="ops" id="tiempos"></div>
+</div></section>
+
+<section class="banda"><div class="dentro">
+  <div class="entra"><h2>Como recordatorio, sí, pero sin volverse un temporizador</h2><p>Una vela que se consume ya mide el tiempo. Le falta una cosa: avisar cuando acaba. Ese mismo aviso le sirve a quien esperaba la pizza y a quien quiere saber que el PC ya puede dormirse.</p></div>
+  <div class="ops" id="avisos"></div>
+</div></section>
+
+<section class="banda sobre"><div class="dentro">
+  <div class="entra"><h2>El menú, en español y en inglés</h2><p>«Con la tapa cerrada» no dice qué pasa con la tapa cerrada. Con un verbo se entiende sin contexto. Configuración sigue la última, como pediste.</p></div>
+  <div class="ops anchas" id="menus"></div>
+  <div class="entra" style="margin-top:14px"><h3>El resto de textos que hay hoy</h3></div>
+  <table><thead><tr><th>Dónde</th><th>Español</th><th>English</th></tr></thead><tbody id="textos"></tbody></table>
+</div></section>
+
+<section class="banda pega"><div class="dentro">
+  <div class="entra"><h2>Lo demás, a un agente</h2><p>La app hace poco y bien. Lo raro no necesita botones: necesita que un agente pueda pedirlo.</p></div>
+  <div class="agente" id="agente"></div>
+</div></section>
+
+<div id="copia" hidden><h3 id="copiado">Copia esto y pégalo en el chat</h3><textarea id="salida" readonly aria-label="Tu elección"></textarea></div>
+<footer id="pie"><div class="dentro"><output id="resumen"></output><input id="nota" placeholder="Algo que añadir" aria-label="Algo que añadir" autocomplete="off"><button id="copiar">Copiar elección</button></div></footer>
+
+<script src="estilos.js"></script>
+<script src="cursores.js"></script>
+<script src="apagar.js"></script>
+<script>
+{
+const $ = s => document.getElementById(s), CLAVE = 'en-vela-eleccion', CORAZON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.600 4.600 0 0 1 12 7a4.600 4.600 0 0 1 8.500 2.300C20.500 15.500 12 20.500 12 20.500Z"/></svg>';
+const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+let S = { ver: 'tinta', gusta: [], cursor: '', apaga: '', tiempo: '', aviso: '', menu: '', dia: false, nota: '', mio: {} };
+try { S = { ...S, ...JSON.parse(localStorage.getItem(CLAVE) || '{}') }; } catch { }
+const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch { } resume(); };
+const vela = id => ESTILOS.find(e => e.id == id) || ESTILOS[0];
+
+/* ---- Tiempo y altura ---- */
+const alto = m => 18 + 206 * Math.sqrt(Math.min(m, 720) / 720), rango = (a, b, p) => { const r = []; for (let m = a; m <= b; m += p) r.push(m); return r; };
+const dibuja3 = [...rango(15, 180, 15), ...rango(210, 360, 30), ...rango(420, 720, 60)];
+const TIEMPOS = [
+  { id: 'dia', n: 'Hasta un día', rec: 1, q: 'De 5 minutos a 12 horas con precisión, y arriba del todo, 24 horas. Si un agente pide más, la vela se queda entera y empieza a menguar el último día.', marcas: [15, 60, 180, 360, 720, 1440], p: [5, 10, ...dibuja3, 1440].map(m => [m, m > 720 ? 252 : alto(m)]) },
+  { id: 'libre', n: 'Hasta que la apagues', q: 'Lo mismo, pero arriba del todo no tiene hora. Cómodo, aunque rompe tu primera regla: que siempre vuelva a lo normal sola.', marcas: [15, 60, 180, 360, 720, Infinity], p: [5, 10, ...dibuja3, Infinity].map(m => [m, m > 720 ? 252 : alto(m)]) },
+  { id: 'semana', n: 'Hasta una semana', q: 'Lo que hay ahora: de 15 minutos a 7 días en 45 paradas.', marcas: [60, 360, 720, 1440, 2880, 5760, 10080], p: [...rango(15, 360, 15), ...rango(390, 720, 30)].map(m => [m, alto(m)]).concat([1080, 1440, 2160, 2880, 4320, 5760, 7200, 8640, 10080].map((m, i) => [m, 240 + 16 * i])) }
+];
+const escala = () => TIEMPOS.find(t => t.id == S.tiempo) || TIEMPOS[0];
+const dura = m => m == Infinity ? 'Sin hora' : m < 60 ? m + ' min' : m >= 2880 ? m / 1440 + ' días' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '');
+const acaba = m => { if (m == Infinity) return 'hasta que la apagues'; const f = new Date(Date.now() + m * 6e4), h = f.toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' }); return m >= 1440 ? f.toLocaleDateString('es', { weekday: 'short' }) + ' ' + h : h; };
+
+/* ---- Pintar una vela en un lienzo, con lo quieto guardado ---- */
+const pintar = (cv, e, o, x, suelo, esc, memo) => {
+  const c = cv.getContext('2d'), dpr = cv._dpr, k = esc * dpr; o.k = k;
+  const pon = g => g.setTransform(k, 0, 0, k, x * dpr, suelo * dpr - o.h * k);
+  if (e.quieto) { const clave = [e.id, o.h.toFixed(1), o.d, o.txt, cv.width, cv.height].join(); if (memo.clave != clave) { memo.cv = memo.cv || document.createElement('canvas'); memo.cv.width = cv.width; memo.cv.height = cv.height; const g = memo.cv.getContext('2d'); pon(g); g.save(); e.quieto(g, o); g.restore(); memo.clave = clave; } c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(memo.cv, 0, 0); }
+  if (e.vivo) { pon(c); c.save(); e.vivo(c, o); c.restore(); } c.setTransform(1, 0, 0, 1, 0, 0);
+};
+const medir = (cv, w, h) => { const d = Math.min(2, devicePixelRatio || 1); cv._dpr = d; cv._w = w; cv._h = h; cv.width = Math.round(w * d); cv.height = Math.round(h * d); };
+const limpia = cv => cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+
+/* ---- Escritorio ---- */
+const mesa = $('mesa'), esc = $('escena'), pun = $('puntero'), rot = $('rotulo'); let E = 1, min = 240, h = alto(240), hObj = h, arr = null, enc = 1, viva = 1, zona = '', raton = null, gesto = null, memoE = {}, humoDesde = -9;
+const suyo = id => APAGAR.find(a => a.id == id) || APAGAR[0], pone = (id, c, m, p, t) => m == 'apagar' ? suyo(id).pon(c, p, t) : CURSORES[0].pon(c, m, p, t);
+const colocar = () => { const W = Math.min(mesa.clientWidth, 460), H = mesa.clientHeight - 48; medir(esc, W, H); esc.style.width = W + 'px'; esc.style.height = H + 'px'; memoE = {}; medir(pun, 150, 150); pun.style.width = pun.style.height = '150px'; E = Math.min(1, (H - 110) / Math.max(...escala().p.map(p => p[1]))); };
+const X = () => esc._w - 130, cimaY = () => esc._h - h * E;
+const donde = (x, y) => { const u = Math.abs(x - X()) / E, v = (y - cimaY()) / E; return u < 20 && v < 2 && v > (enc ? -74 : -44) ? 'mecha' : u < 34 && v > -8 ? 'cera' : ''; };
+const lugar = e => { const r = esc.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+const parada = a => escala().p.reduce((p, q) => Math.abs(q[1] - a) < Math.abs(p[1] - a) ? q : p);
+const fijar = m => { const p = escala().p, q = p.reduce((a, b) => Math.abs(b[0] - m) < Math.abs(a[0] - m) ? b : a); min = q[0]; hObj = q[1]; };
+const cambiar = v => { if (enc != v) { enc = v; if (!v) humoDesde = reloj; } };
+esc.addEventListener('pointerdown', e => { const [x, y] = lugar(e); zona = donde(x, y); if (!zona) return; esc.setPointerCapture(e.pointerId); arr = { y, h, movida: false }; raton = [x, y]; if (zona == 'mecha') gesto = { m: enc ? 'apagar' : 'encender', t: reloj, fin: 0 }; });
+esc.addEventListener('pointermove', e => { const [x, y] = lugar(e); raton = e.pointerType == 'touch' && !arr ? null : [x, y]; if (arr) { const s = (arr.y - y) / E; if (Math.abs(s) > 4) { arr.movida = true; gesto = null; const p = escala().p, M = p[p.length - 1][1]; let a = arr.h + s; if (a > M) a = M + 24 * (1 - Math.exp(-(a - M) / 60)); hObj = Math.max(8, a); min = parada(hObj)[0]; enc = 1; } } else zona = donde(x, y); });
+const suelta = () => { if (!arr) return; const m = arr.movida; arr = null; if (m) { hObj = parada(hObj)[1]; enc = 1; } else if (gesto) { const v = gesto.m == 'encender' ? 1 : 0; setTimeout(() => { cambiar(v); if (gesto) gesto.fin = reloj; }, Math.max(0, 150 - (reloj - gesto.t) * 1000)); } else cambiar(enc ? 0 : 1); };
+esc.addEventListener('pointerup', suelta); esc.addEventListener('pointercancel', suelta); esc.addEventListener('pointerleave', () => { raton = null; zona = ''; });
+esc.addEventListener('keydown', e => { const p = escala().p, i = p.findIndex(q => q[0] == min), j = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (j) { const q = p[tope(i + j, 0, p.length - 1)]; min = q[0]; hObj = q[1]; e.preventDefault(); } else if (e.key == ' ' || e.key == 'Enter') { cambiar(enc ? 0 : 1); e.preventDefault(); } });
+let vh = 0;
+const cuadroMesa = (t, dt) => {
+  for (let i = 0; i < 4; i++) { const f = arr ? 2600 : 260, r = arr ? 95 : 23; vh += (f * (hObj - h) - r * vh) * dt / 4; h += vh * dt / 4; } viva += ((gesto && !gesto.fin && gesto.m == 'apagar' ? .5 : enc) - viva) * Math.min(1, dt * 11);
+  limpia(esc); const e = vela(S.ver); pintar(esc, e, { h: Math.round(h * E * 2) / 2 / E, l: viva < .3 ? 0 : viva, t, d: !S.dia, txt: dura(min) }, X(), esc._h, E, memoE);
+  if (t - humoDesde < 2 && !enc) { const c = esc.getContext('2d'), q = t - humoDesde; c.setTransform(E * esc._dpr, 0, 0, E * esc._dpr, X() * esc._dpr, cimaY() * esc._dpr); c.beginPath(); for (let z = 0; z < Math.min(80, q * 46); z += 3) c.lineTo(1 + 5 * Math.sin(z * .085 - q * 1.7) * z / 60, -10 - z); traza(c, `rgba(${S.dia ? '90,90,100' : '220,220,230'},${.45 * (1 - q / 2)})`, 2.4); c.setTransform(1, 0, 0, 1, 0, 0); }
+  const m = dura(min), a = acaba(min); if (rot._t != m + a) { rot._t = m + a; rot.textContent = m; const s = document.createElement('span'); s.textContent = a; rot.append(s); esc.setAttribute('aria-valuetext', m + ', ' + a); }
+  const izq = mesa.clientWidth - esc._w + X() - 36 * E - rot.offsetWidth; rot.style.transform = `translate(${Math.max(8, izq)}px,${tope(cimaY() - 30, 6, esc._h - 60)}px)`;
+  if (gesto && gesto.fin && t - gesto.fin > .7) gesto = null;
+  const usa = raton && (zona == 'mecha' || gesto) && !(arr && arr.movida); esc.style.cursor = usa ? 'none' : zona == 'cera' || arr ? 'grab' : 'default'; pun.style.display = usa ? 'block' : 'none';
+  if (usa) { limpia(pun); const c = pun.getContext('2d'), d = pun._dpr; c.setTransform(d, 0, 0, d, 50 * d, 50 * d); const p = gesto ? (gesto.fin ? tope(1 - (t - gesto.fin - .2) / .2) : tope((t - gesto.t) / .11)) : 0; pone(S.apaga, c, gesto ? gesto.m : enc ? 'apagar' : 'encender', p, t); c.setTransform(1, 0, 0, 1, 0, 0); const r = esc.getBoundingClientRect(), q = mesa.getBoundingClientRect(); pun.style.transform = `translate(${r.left - q.left + raton[0] - 50}px,${r.top - q.top + raton[1] - 50}px)`; }
+};
+
+/* ---- Galería ---- */
+const vivos = new Set(), ojo = new IntersectionObserver(l => l.forEach(x => { x.target._ve = x.isIntersecting; if (x.isIntersecting) x.target._ya = 0; }), { rootMargin: '80px' });
+const lienzo = (cv, w, h, pinta) => { medir(cv, w, h); cv.style.aspectRatio = w + '/' + h; cv._pinta = pinta; cv._memo = {}; cv._t0 = Math.random() * 9; vivos.add(cv); ojo.observe(cv); return cv; };
+const grupos = ['Todas', ...new Set(ESTILOS.map(e => e.g))].sort((a, b) => (a == 'Esbeltas') - (b == 'Esbeltas')); let grupo = 'Todas';
+$('filtros').innerHTML = grupos.map(g => `<button class="chip" data-g="${g}" aria-pressed="${g == grupo}">${g}</button>`).join('');
+$('filtros').onclick = e => { const g = e.target.dataset.g; if (!g) return; grupo = g; for (const b of $('filtros').children) b.setAttribute('aria-pressed', b.dataset.g == g); for (const v of $('galeria').children) v.hidden = g != 'Todas' && v.dataset.g != g; };
+$('galeria').innerHTML = ESTILOS.map(e => `<article class="vela" data-id="${e.id}" data-g="${e.g}"><button class="ver" aria-label="Probar ${e.n}"><canvas></canvas><span class="txt"><b>${e.n}</b><small>${e.q}</small></span></button><button class="gusta" aria-label="Me gusta ${e.n}">${CORAZON}</button></article>`).join('');
+for (const v of $('galeria').children) { const e = vela(v.dataset.id); lienzo(v.querySelector('canvas'), 170, 262, (cv, t) => pintar(cv, e, { h: 146, l: 1, t, d: !S.dia, txt: '4 h' }, 85, 250, 1, cv._memo)); }
+$('galeria').onclick = e => { const v = e.target.closest('.vela'); if (!v) return; const id = v.dataset.id; if (e.target.closest('.gusta')) S.gusta = S.gusta.includes(id) ? S.gusta.filter(x => x != id) : [...S.gusta, id]; else { S.ver = id; cambiar(1); mesa.scrollIntoView({ behavior: quieto.matches ? 'auto' : 'smooth' }); } marca(); guarda(); };
+
+/* ---- Opciones ---- */
+const ops = (donde, clave, lista, arriba) => { $(donde).innerHTML = lista.map(o => `<article class="op ${clave == 'apaga' || clave == 'tiempo' ? 'noche' : ''}" data-v="${o.id}">${arriba(o)}<div class="cuerpo"><h3>${o.n}${o.rec ? '<span class="rec">Mi recomendación</span>' : ''}</h3><p>${o.q}</p></div><button>Elegir</button></article>`).join(''); for (const a of $(donde).children) a.lastElementChild.onclick = () => { S[clave] = S[clave] == a.dataset.v ? '' : a.dataset.v; if (clave == 'tiempo') { fijar(min); colocar(); } marca(); guarda(); }; };
+ops('punteros', 'apaga', APAGAR, () => '<canvas></canvas>');
+for (const a of $('punteros').children) { const q = { pon: (...x) => pone(a.dataset.v, ...x) }, m = [{}, {}]; lienzo(a.querySelector('canvas'), 320, 190, (cv, t) => { const f = (t % 3.6) / 3.6, p = f < .42 ? 0 : f < .5 ? (f - .42) / .08 : f < .62 ? 1 : f < .68 ? 1 - (f - .62) / .06 : 0, ya = f > .52; [['encender', ya ? 1 : 0, 88], ['apagar', ya ? 0 : 1, 216]].forEach(([modo, l, x], i) => { pintar(cv, vela('plana'), { h: 48, l: modo == 'apagar' && p ? Math.min(l, 1 - .5 * p) : l, t, d: !S.dia, txt: '1 h' }, x, 182, 1.25, m[i]); const c = cv.getContext('2d'), d = cv._dpr, lejos = f > .74 ? (f - .74) / .26 : f < .16 ? 1 - f / .16 : 0, k = lejos * lejos; c.setTransform(1.5 * d, 0, 0, 1.5 * d, (x + 40 * k) * d, (182 - 48 * 1.25 - 13 + 18 * k) * d); c.globalAlpha = 1 - k * .85; if (!(ya && f > .74) || 1) q.pon(c, modo, p, t); c.globalAlpha = 1; c.setTransform(1, 0, 0, 1, 0, 0); }); }); }
+ops('tiempos', 'tiempo', TIEMPOS, () => '<canvas></canvas>');
+for (const a of $('tiempos').children) { const q = TIEMPOS.find(t => t.id == a.dataset.v), m = {}, k = .62; lienzo(a.querySelector('canvas'), 320, 320, (cv, t) => { const M = q.p[q.p.length - 1][1], s = 306; pintar(cv, vela(S.ver), { h: M, l: 1, t, d: !S.dia, txt: dura(q.p[q.p.length - 1][0]) }, 120, s, k, m); const c = cv.getContext('2d'), d = cv._dpr, col = S.dia ? '29,26,30' : '255,255,255'; c.setTransform(d, 0, 0, d, 0, 0); c.font = '600 14px Figtree,"Segoe UI",sans-serif'; c.textBaseline = 'middle'; for (const [mi, al] of q.p) { const y = s - al * k, g = q.marcas.includes(mi); c.fillStyle = `rgba(${col},${g ? .9 : .32})`; c.fillRect(166, y - .5, g ? 20 : 9, 1.4); if (g) c.fillText(mi == Infinity ? 'Hasta apagarla' : dura(mi), 194, y); } c.setTransform(1, 0, 0, 1, 0, 0); }); }
+ops('avisos', 'aviso', [
+  { id: 'discreto', n: 'Un aviso discreto', rec: 1, q: 'Una notificación de Windows, sin sonido. Un agente puede ponerle texto: «avísame en 25 minutos de la pizza». En la app no aparece ningún botón nuevo.', a: '<div class="aviso"><b>La vela se ha consumido</b><span>El PC ya puede dormirse.</span></div>' },
+  { id: 'nada', n: 'Nada, se apaga y ya', q: 'Como ahora. Lo más silencioso, pero si la usas de recordatorio no te enteras.', a: '<div class="aviso nada">Un hilo de humo, si la estás mirando</div>' },
+  { id: 'temporizador', n: 'Temporizador completo', q: 'Sonido, nombres y varias velas a la vez. No lo haría: Windows ya trae uno en Reloj, y esto dejaría de ser una vela.', a: '<div class="aviso"><b>Pizza · 0:00</b><span>Posponer 5 min · Repetir · Silenciar</span></div>' }
+], o => o.a);
+
+const MENUS = [
+  { id: 'verbo', n: 'Con verbo', rec: 1, q: 'Cada línea dice lo que hace. Los puntos suspensivos avisan de que se abre algo.', es: ['Aguantar con la tapa cerrada', 'Dejar la pantalla encendida', 'Abrir al iniciar sesión', 'Salir', 'Configuración…'], en: ['Stay awake with the lid closed', 'Keep the screen on', 'Open at sign-in', 'Quit', 'Settings…'] },
+  { id: 'actual', n: 'Como está ahora', q: 'Más corto, pero las dos primeras se quedan a medias.', es: ['Con la tapa cerrada', 'Con la pantalla encendida', 'Abrir al iniciar sesión', 'Salir', 'Configuración'], en: ['With the lid closed', 'With the screen on', 'Open at sign-in', 'Quit', 'Settings'] },
+  { id: 'vela', n: 'Hablando de la vela', q: 'Con más encanto. La segunda cuesta entenderla a la primera.', es: ['Arder con la tapa cerrada', 'Alumbrar también la pantalla', 'Siempre junto al reloj', 'Salir', 'Configuración…'], en: ['Burn with the lid closed', 'Light the screen too', 'Always by the clock', 'Quit', 'Settings…'] },
+  { id: 'mia', n: 'La tuya', q: 'Escribe encima lo que quieras cambiar.', edita: 1 }
+];
+const menu = (o, l) => `<div><p class="idioma">${l == 'es' ? 'Español' : 'English'}</p><div class="menu">${[0, 1, 2, 3, 4].map(i => { const v = o.edita ? `<input id="mio-${l}-${i}" aria-label="${l == 'es' ? 'Español' : 'English'}, línea ${i + 1}" autocomplete="off">` : `<span>${o[l][i]}</span>`; return `<${o.edita ? 'label' : 'div'}>${v}<span>${i == 0 || i == 2 ? '✓' : ''}</span></${o.edita ? 'label' : 'div'}>${i == 2 ? '<hr>' : ''}`; }).join('')}</div></div>`;
+ops('menus', 'menu', MENUS, o => `<div class="menus">${menu(o, 'es')}${menu(o, 'en')}</div>`);
+const mio = (l, i) => S.mio[l + i] ?? MENUS[0][l][i];
+for (const l of ['es', 'en']) for (let i = 0; i < 5; i++) { const n = $(`mio-${l}-${i}`); n.value = mio(l, i); n.oninput = () => { S.mio[l + i] = n.value; S.menu = 'mia'; marca(); guarda(); }; }
+$('textos').innerHTML = [
+  ['Al pasar por el icono', 'En vela hasta las 23:07', 'En vela until 11:07 PM'], ['Al estirarla', '3 h, 23:07', '3 h, 11:07 PM'], ['Al bajarla del todo', 'Apagar', 'Off'], ['Más de dos días', '2 días 5 h', '2 days 5 h'],
+  ['Si se acaba la batería', 'La vela se ha apagado. Queda poca batería.', 'The candle went out. Battery is low.'], ['Si no puede con la tapa', 'No cierres la tapa', 'Keep the lid open'], ['En la configuración', 'Llama en movimiento', 'Moving flame'], ['En el menú Inicio', 'Mantiene el PC despierto un rato', 'Keeps this PC awake for a while']
+].map(f => `<tr><td>${f[0]}</td><td>${f[1]}</td><td lang="en">${f[2]}</td></tr>`).join('');
+$('agente').innerHTML = [
+  ['Ponme en-vela, github.com/spgallego/en-vela', 'Con la dirección debe bastar para instalarla y dejarla junto al reloj.'], ['Que no se duerma hasta el lunes a las 9', 'Ya funciona: calcula lo que falta y la enciende.'],
+  ['Enciéndela mientras termina esta copia', 'Ya funciona: la enciende y la apaga al acabar.'], ['Avísame en 25 minutos de la pizza', 'Ya funciona: la enciende 25 minutos y al acabar sale el aviso con ese texto.'],
+  ['Todas las noches, de una a seis', 'Con una tarea programada de Windows que llame a la vela.'], ['Quiero un cactus que florezca al encenderlo', 'Ya funciona, y no hace falta que sea una vela: la dibuja, la mira y la añade.']
+].map(f => `<div><q>${f[0]}</q><span>${f[1]}</span></div>`).join('');
+
+/* ---- Marcar, resumir, copiar ---- */
+const marca = () => {
+  mesa.className = S.dia ? 'dia' : 'noche'; $('galeria').className = S.dia ? 'dia' : 'noche'; $('noche').setAttribute('aria-pressed', !S.dia); $('dia').setAttribute('aria-pressed', S.dia);
+  for (const v of $('galeria').children) { v.classList.toggle('en', v.dataset.id == S.ver); v.querySelector('.gusta').setAttribute('aria-pressed', S.gusta.includes(v.dataset.id)); }
+  const n = vela(S.ver), si = S.gusta.includes(n.id); $('nombre').textContent = (si ? '♥ ' : '♡ ') + n.n; $('nombre').setAttribute('aria-label', (si ? 'Quitar ' : 'Marcar ') + n.n); $('nombre').setAttribute('aria-pressed', si);
+  for (const [d, k] of [['punteros', 'apaga'], ['tiempos', 'tiempo'], ['avisos', 'aviso'], ['menus', 'menu']]) for (const a of $(d).children) { const s = S[k] == a.dataset.v; a.classList.toggle('si', s); a.lastElementChild.textContent = s ? 'Elegido' : 'Elegir'; a.lastElementChild.setAttribute('aria-pressed', s); if (k == 'apaga' || k == 'tiempo') a.className = a.className.replace(/noche|dia/, S.dia ? 'dia' : 'noche'); }
+  for (const cv of vivos) cv._ya = 0;
+};
+const que = (l, k) => (l.find(o => o.id == S[k]) || { n: 'lo que recomiendes' }).n;
+const AVISOS = [{ id: 'discreto', n: 'Un aviso discreto' }, { id: 'nada', n: 'Nada, se apaga y ya' }, { id: 'temporizador', n: 'Temporizador completo' }];
+const texto = () => ['Mi elección para En vela:', '- Velas nuevas: ' + (S.gusta.map(i => vela(i).n).join(', ') || 'ninguna marcada'), '- Para apagar: ' + que(APAGAR, 'apaga'), '- Tiempos: ' + que(TIEMPOS, 'tiempo'), '- Al consumirse: ' + que(AVISOS, 'aviso'), '- Menú: ' + que(MENUS, 'menu') + (S.menu == 'mia' ? ' (' + [0, 1, 2, 3, 4].map(i => mio('es', i) + ' / ' + mio('en', i)).join('; ') + ')' : ''), ...(S.nota.trim() ? ['- Nota: ' + S.nota.trim()] : [])].join('\n');
+const resume = () => { const n = S.gusta.length, d = ['apaga', 'tiempo', 'aviso', 'menu'].filter(k => S[k]).length; $('marcadas').textContent = n || d ? texto().split('\n').slice(1).map(l => l.slice(2)).join('. ') : ''; $('resumen').textContent = (n == 1 ? '1 vela' : n + ' velas') + ' y ' + d + ' de 4 decisiones'; if (!$('copia').hidden) $('salida').value = texto(); };
+$('nota').value = S.nota; $('nota').oninput = () => { S.nota = $('nota').value; guarda(); };
+$('copiar').onclick = async () => { const t = texto(); $('salida').value = t; let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch { } $('copiado').textContent = ok ? 'Copiado: pégalo en el chat' : 'Copia esto y pégalo en el chat'; $('copia').hidden = false; if (!ok) $('salida').select(); };
+document.addEventListener('click', e => { if (!e.target.closest('#copia,#pie')) $('copia').hidden = true; });
+$('noche').onclick = () => { S.dia = false; marca(); guarda(); }; $('dia').onclick = () => { S.dia = true; marca(); guarda(); };
+const pasar = n => { const i = ESTILOS.indexOf(vela(S.ver)); S.ver = ESTILOS[(i + n + ESTILOS.length) % ESTILOS.length].id; marca(); guarda(); }; $('antes').onclick = () => pasar(-1); $('luego').onclick = () => pasar(1);
+$('nombre').onclick = () => { S.gusta = S.gusta.includes(S.ver) ? S.gusta.filter(x => x != S.ver) : [...S.gusta, S.ver]; marca(); guarda(); };
+
+/* ---- Reloj: el escritorio fluido, la galería a 12 por segundo y solo lo que se ve ---- */
+let reloj = 0, ultimo = 0, turno = 0;
+const ponHora = () => { const d = new Date(); $('hora').textContent = d.toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' }) + '\n' + d.toLocaleDateString('es'); $('hora').style.whiteSpace = 'pre'; };
+const paso = ms => {
+  const dt = Math.min(.05, (ms - ultimo) / 1000 || .016); ultimo = ms; reloj = ms / 1000; const t = quieto.matches ? 1.3 : reloj;
+  if (mesa.getBoundingClientRect().bottom > 0) cuadroMesa(quieto.matches ? 1.3 : reloj, dt);
+  if (ms - turno > 83) { turno = ms; for (const cv of vivos) if (cv._ve && cv.offsetParent && (!quieto.matches || !cv._ya)) { cv._ya = 1; limpia(cv); cv._pinta(cv, t + (quieto.matches ? 0 : cv._t0)); } }
+  requestAnimationFrame(paso);
+};
+const obsMesa = new ResizeObserver(() => { colocar(); }); obsMesa.observe(mesa);
+fijar(240); h = hObj; colocar(); ponHora(); setInterval(ponHora, 20000); marca(); resume(); requestAnimationFrame(paso);
+document.fonts && document.fonts.ready.then(() => { for (const cv of vivos) { cv._memo.clave = ''; cv._ya = 0; } });
+}
+</script>
+</body>
+</html>

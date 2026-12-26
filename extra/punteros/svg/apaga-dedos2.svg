@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -36 64 76" width="64" height="76">
+<path d="M-6.2 0Q-6.6 -9 -3 -14" transform="matrix(1 0 0 1 0 -1.5)" fill="none" stroke="#111114" stroke-width="7.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6.2 0Q6.8 -8 6 -13" transform="matrix(1 0 0 1 0 -1.5)" fill="none" stroke="#111114" stroke-width="7.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M8.6 -8.6L10.2 -13" transform="matrix(1 0 0 1 0 -1.5)" fill="none" stroke="#111114" stroke-width="6.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M13 -10L13.6 -14" transform="matrix(1 0 0 1 0 -1.5)" fill="none" stroke="#111114" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M2 -15.4L9.6 -17" transform="matrix(1 0 0 1 0 -1.5)" fill="none" stroke="#111114" stroke-width="15.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7 -18L11 -26" transform="matrix(1 0 0 1 0 -1.5)" fill="none" stroke="#111114" stroke-width="13.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-6.2 0Q-6.6 -9 -3 -14" transform="matrix(1 0 0 1 0 -1.5)" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6.2 0Q6.8 -8 6 -13" transform="matrix(1 0 0 1 0 -1.5)" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M8.6 -8.6L10.2 -13" transform="matrix(1 0 0 1 0 -1.5)" fill="none" stroke="#ffffff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M13 -10L13.6 -14" transform="matrix(1 0 0 1 0 -1.5)" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M2 -15.4L9.6 -17" transform="matrix(1 0 0 1 0 -1.5)" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7 -18L11 -26" transform="matrix(1 0 0 1 0 -1.5)" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6.3 -9L6.6 -12.6" transform="matrix(1 0 0 1 0 -1.5)" fill="none" stroke="#111114" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.9 -9.8L11.4 -13" transform="matrix(1 0 0 1 0 -1.5)" fill="none" stroke="#111114" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-5.8 -4.4H5.8A1.2 1.2 0 0 1 7 -3.2V-2.2A1.2 1.2 0 0 1 5.8 -1H-5.8A1.2 1.2 0 0 1 -7 -2.2V-3.2A1.2 1.2 0 0 1 -5.8 -4.4Z" transform="matrix(0.896 0.444 -0.444 0.896 11 -27.5)" fill="none" stroke="#111114" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-5.8 -4.4H5.8A1.2 1.2 0 0 1 7 -3.2V-2.2A1.2 1.2 0 0 1 5.8 -1H-5.8A1.2 1.2 0 0 1 -7 -2.2V-3.2A1.2 1.2 0 0 1 -5.8 -4.4Z" transform="matrix(0.896 0.444 -0.444 0.896 11 -27.5)" fill="#ffffff"/>
+</svg>

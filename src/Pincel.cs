@@ -207,9 +207,6 @@ namespace EnVela
             }
         }
 
-        /// <summary>Lo ancho que hace falta para que quepa su fuego.</summary>
-        public static double AnchoFuego(Tipo t) { return t.Mecha ? 92 : AnchoLlama; }
-
         public static void Llama(int[] px, int w, int h, double s, double t, double viva, double humo, bool mecha = true)
         {
             Array.Clear(px, 0, px.Length);

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -36 64 76" width="64" height="76">
+<path d="M0 0C-4.42 -0.27 -3.91 -6.21 -1.292 -9.45Q-0.272 -11.475 0 -13.5Q0.476 -11.205 1.428 -9.045C4.012 -5.94 4.42 -0.27 0 0Z" transform="matrix(1 0 0 1 3.4 11.5)" fill="none" stroke="#111114" stroke-width="2.3" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M0 0C-4.42 -0.27 -3.91 -6.21 -1.292 -9.45Q-0.272 -11.475 0 -13.5Q0.476 -11.205 1.428 -9.045C4.012 -5.94 4.42 -0.27 0 0Z" transform="matrix(1 0 0 1 3.4 11.5)" fill="#ff9d1f"/>
+<path d="M0 -0.8C-2.21 -0.935 -1.955 -3.905 -0.646 -5.525Q-0.136 -6.537 0 -7.55Q0.238 -6.402 0.714 -5.322C2.006 -3.77 2.21 -0.935 0 -0.8Z" transform="matrix(1 0 0 1 3.4 11.5)" fill="#ffe48a"/>
+<path d="M-4.6 7H4.6A2.4 2.4 0 0 1 7 9.4V21.6A2.4 2.4 0 0 1 4.6 24H-4.6A2.4 2.4 0 0 1 -7 21.6V9.4A2.4 2.4 0 0 1 -4.6 7Z" transform="matrix(0.955 -0.296 0.296 0.955 7.795 10.141)" fill="none" stroke="#111114" stroke-width="2.3" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M-5 1.4H0.4A1 1 0 0 1 1.4 2.4V6.8A1 1 0 0 1 0.4 7.8H-5A1 1 0 0 1 -6 6.8V2.4A1 1 0 0 1 -5 1.4Z" transform="matrix(0.955 -0.296 0.296 0.955 7.795 10.141)" fill="none" stroke="#111114" stroke-width="2.3" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M6.9 4.2A2.9 2.9 0 1 1 1.1 4.2A2.9 2.9 0 1 1 6.9 4.2" transform="matrix(0.955 -0.296 0.296 0.955 7.795 10.141)" fill="none" stroke="#111114" stroke-width="2.3" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M6.9 4.2A2.9 2.9 0 1 1 1.1 4.2A2.9 2.9 0 1 1 6.9 4.2" transform="matrix(0.955 -0.296 0.296 0.955 7.795 10.141)" fill="#ffffff"/>
+<path d="M-5 1.4H0.4A1 1 0 0 1 1.4 2.4V6.8A1 1 0 0 1 0.4 7.8H-5A1 1 0 0 1 -6 6.8V2.4A1 1 0 0 1 -5 1.4Z" transform="matrix(0.955 -0.296 0.296 0.955 7.795 10.141)" fill="#ffffff"/>
+<path d="M-4.6 7H4.6A2.4 2.4 0 0 1 7 9.4V21.6A2.4 2.4 0 0 1 4.6 24H-4.6A2.4 2.4 0 0 1 -7 21.6V9.4A2.4 2.4 0 0 1 -4.6 7Z" transform="matrix(0.955 -0.296 0.296 0.955 7.795 10.141)" fill="#ffffff"/>
+<path d="M-7 7.2L7 7.2" transform="matrix(0.955 -0.296 0.296 0.955 7.795 10.141)" fill="none" stroke="#111114" stroke-width="1.1" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.9 4.2A0.9 0.9 0 1 1 3.1 4.2A0.9 0.9 0 1 1 4.9 4.2" transform="matrix(0.955 -0.296 0.296 0.955 7.795 10.141)" fill="#111114"/>
+<path d="M-3.6 10H-3.5A0.8 0.8 0 0 1 -2.7 10.8V19.6A0.8 0.8 0 0 1 -3.5 20.4H-3.6A0.8 0.8 0 0 1 -4.4 19.6V10.8A0.8 0.8 0 0 1 -3.6 10Z" transform="matrix(0.955 -0.296 0.296 0.955 7.795 10.141)" fill="rgba(0,0,0,.13)"/>
+</svg>

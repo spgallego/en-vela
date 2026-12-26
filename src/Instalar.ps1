@@ -28,6 +28,7 @@ try {
         [void](New-Item -ItemType Directory $destino -Force)
         Copy-Item "$PSScriptRoot\*" $destino -Recurse -Force
         Copy-Item "$PSScriptRoot\..\AGENTS.md" $destino -Force
+        Remove-Item "$destino\arte\mano?.png", "$destino\arte\mechero.png" -ErrorAction SilentlyContinue    # de la versión 4
     }
 
     $l = (New-Object -ComObject WScript.Shell).CreateShortcut($acceso)
@@ -62,9 +63,10 @@ try {
     foreach ($i in 1..15) { $ahora = Control estado; if ($ahora.version) { break }; Start-Sleep -Milliseconds 300 }
     if (-not $ahora.version) { Fallar 'no_arranca' 'Se ha instalado, pero no arranca.' "Ejecuta `"$destino\EnVela.ps1`" en una terminal para ver el error." }
     if ($Inicio) { $ahora = Control inicio si }
-    if ($antes.encendida) {
+    if ($antes.sin_hora) { $ahora = Control encender siempre }
+    elseif ($antes.encendida) {
         $min = [int][Math]::Round(([DateTime]$antes.hasta - (Get-Date)).TotalMinutes)
-        if ($min -gt 0) { $ahora = Control encender "${min}m" }
+        if ($min -gt 0) { $ahora = Control encender "${min}m" "$($antes.aviso)" }
     }
     Acabar @{ ok = $true; version = $version; carpeta = $destino; estado = $ahora
         control = "powershell -NoProfile -ExecutionPolicy RemoteSigned -File `"$destino\Control.ps1`" estado" }

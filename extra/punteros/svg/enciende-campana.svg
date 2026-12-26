@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -36 64 76" width="64" height="76">
+<path d="M0 2L0 32" transform="matrix(0.814 -0.581 0.581 0.814 0 0)" fill="none" stroke="#111114" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M0 2L0 32" transform="matrix(0.814 -0.581 0.581 0.814 0 0)" fill="none" stroke="#f2d6a2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M2.4 2A2.4 3.3 0 1 1 -2.4 2A2.4 3.3 0 1 1 2.4 2" transform="matrix(0.814 -0.581 0.581 0.814 0 0)" fill="none" stroke="#111114" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M2.4 2A2.4 3.3 0 1 1 -2.4 2A2.4 3.3 0 1 1 2.4 2" transform="matrix(0.814 -0.581 0.581 0.814 0 0)" fill="#d8321f"/>
+</svg>

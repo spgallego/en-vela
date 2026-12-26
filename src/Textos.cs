@@ -18,6 +18,7 @@ namespace EnVela
         /// <summary>Duración redondeada al minuto hacia arriba: "45 min", "2 h", "3 h 42 min", "2 días 5 h".</summary>
         public static string Duracion(TimeSpan t)
         {
+            if (t.TotalMinutes >= Tiempos.Siempre) return "∞";
             if (t.TotalSeconds < 60) return Math.Max(0, (int)Math.Ceiling(t.TotalSeconds)) + " s";
             int min = (int)Math.Ceiling(t.TotalMinutes - 0.001);
             if (min < 60) return min + " min";
@@ -46,6 +47,7 @@ namespace EnVela
         /// <summary>"hasta las 23:07", "hasta el lunes a la 1:07" o "until Monday 11:07 PM".</summary>
         public static string Hasta(DateTime utc)
         {
+            if (utc == DateTime.MaxValue) return T("hasta que la apagues", "until you blow it out");
             DateTime l = utc.ToLocalTime();
             string h = Hora(l);
             bool una = h.StartsWith("1:") || h.StartsWith("01:");

@@ -35,7 +35,7 @@ namespace EnVela
             using (var p = new NamedPipeServerStream(nombre, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 1024, 1024, permisos))
             {
                 p.WaitForConnection();
-                var b = new byte[200];
+                var b = new byte[800];
                 int n = 0;
                 while (n < b.Length && Array.IndexOf(b, (byte)10, 0, n) < 0)
                 {

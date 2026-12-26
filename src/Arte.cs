@@ -48,14 +48,29 @@ namespace EnVela
         const double Arriba = 12;               // unidades de foto por encima de la cara de arriba
         public readonly Tipo Tipo;
         public readonly int W, H;
+        /// <summary>Qué hay detrás y cuánto queda, para las que lo dibujan.</summary>
+        public bool Oscuro;
+        public string Tiempo = "";
+        /// <summary>El sitio de su fuego, en unidades: ancho, alto y cuánto baja de la mecha.</summary>
+        public readonly double AnchoFuego, AltoFuego, Pie;
+        /// <summary>Lo que ocupa sin contar el humo.</summary>
+        public double AltoLlama { get { return AltoFuego - 32; } }
         readonly double s, sombra;
+        int[] aparte;
+        // El fuego entero se dibuja una vez y luego se repite, de ida y vuelta para que no dé un salto
+        const int Fotogramas = 28;
+        readonly int[][] hechos = new int[Fotogramas][];
+        string deHechos;
         readonly Lamina cera0, cera1, base0, base1;
 
         /// <param name="altoMax">La vela más alta que va a hacer falta, en unidades.</param>
         public Figura(Tipo t, double escala, double altoMax, double alcanceSombra = 1)
         {
             Tipo = t; s = escala; sombra = alcanceSombra;
-            W = (int)Math.Round(2 * (Math.Max(t.Radio, t.Base) + Pincel.Margen) * s);
+            double baja = t.Otra == null ? 0 : (1 - Tipo.Corta) * altoMax;      // la mecha de la corta queda más abajo
+            AnchoFuego = t.Estilo != null ? 124 : t.Mecha || t.Otra != null ? 92 : Pincel.AnchoLlama;
+            Pie = Pincel.PieLlama + baja; AltoFuego = Pincel.AltoLlama + baja;
+            W = (int)Math.Round(2 * (Math.Max(t.Radio + t.Lejos, t.Base) + Pincel.Margen) * s);
             H = (int)Math.Round((altoMax + t.Alza + 14) * s);
             if (t.Hechura != Hechura.Pieza) return;
             cera0 = new Lamina(t.Arte + "_c0", s); cera1 = new Lamina(t.Arte + "_c1", s);
@@ -65,8 +80,21 @@ namespace EnVela
         /// <summary>Pinta la vela de pie en el borde de abajo de px, que mide W x H.</summary>
         public void Pintar(int[] px, double alto, double luz)
         {
-            if (Tipo.Hechura == Hechura.Cera) { Pincel.Cera(px, W, H, s, alto, luz, Tipo, sombra); return; }
+            if (Tipo.Hechura == Hechura.Cera)
+            {
+                Pincel.Cera(px, W, H, s, alto, luz, Tipo, sombra);
+                if (Tipo.Otra == null) return;
+                if (aparte == null || aparte.Length != px.Length) aparte = new int[px.Length];
+                Pincel.Cera(aparte, W, H, s, alto * Tipo.Corta, luz, Tipo.Otra, sombra);
+                Pegar(aparte, W, H, px, W, H, (int)(Tipo.Lejos * s), 0);
+                return;
+            }
             Array.Clear(px, 0, px.Length);
+            if (Tipo.Estilo != null)
+            {
+                using (var c = new Hoja(px, W, H, s, W / 2.0, H - (Tipo.Alza + alto) * s) { Oscuro = Oscuro, Tiempo = Tiempo }) Tipo.Estilo.Cuerpo(c, alto, luz);
+                return;
+            }
             if (Tipo.Hechura == Hechura.Neon) { Pincel.Neon(px, W, H, s, alto, luz, Tipo.Radio); return; }
             if (Tipo.Hechura == Hechura.Pixel) { Pincel.Gordos(px, W, H, s, alto, luz); Pincel.Sombra(px, W, H, s, Tipo.Radio, sombra); return; }
 
@@ -85,6 +113,51 @@ namespace EnVela
                     }
             }
             Pincel.Sombra(px, W, H, s, Tipo.Pisa, sombra);
+        }
+
+        /// <summary>Pinta su mecha y su fuego en px, que mide lo que dicen AnchoFuego y AltoFuego.</summary>
+        /// <param name="humo">Segundos desde que se apagó, o negativo si no hay humo.</param>
+        public void Fuego(int[] px, int w, int h, double alto, double t, double viva, double humo)
+        {
+            if (Tipo.Estilo != null)
+            {
+                bool entero = humo < 0 && Math.Abs(viva - 1) < 0.012;
+                int n = 0;
+                if (entero)
+                {
+                    string de = Oscuro + (Tipo.Estilo.DiceTiempo ? Tiempo : "");
+                    if (deHechos != de) { Array.Clear(hechos, 0, Fotogramas); deHechos = de; }
+                    n = (int)(t * 1000 / Tipo.Estilo.Ritmo) % (2 * Fotogramas - 2);
+                    if (n >= Fotogramas) n = 2 * Fotogramas - 2 - n;
+                    if (hechos[n] != null && hechos[n].Length == px.Length) { Array.Copy(hechos[n], px, px.Length); return; }
+                    t = n * Tipo.Estilo.Ritmo / 1000.0 + 3; viva = 1;
+                }
+                Array.Clear(px, 0, px.Length);
+                using (var c = new Hoja(px, w, h, s, w / 2.0, h - Pie * s) { Oscuro = Oscuro, Tiempo = Tiempo })
+                {
+                    if (humo >= 0) Tipo.Estilo.Humo(c, humo);
+                    Tipo.Estilo.Fuego(c, Math.Max(0, Math.Min(1.08, viva)), t);
+                }
+                if (entero) hechos[n] = (int[])px.Clone();
+            }
+            else if (Tipo.Otra != null)
+            {
+                int a = (int)(Pincel.AnchoLlama * s), b = (int)(Pincel.AltoLlama * s), y = h - (int)((Pie - Pincel.PieLlama) * s) - b;
+                if (aparte == null || aparte.Length != a * b) aparte = new int[a * b];
+                Array.Clear(px, 0, px.Length);
+                Pincel.Llama(aparte, a, b, s, t + 2.3, viva, humo);
+                Pegar(aparte, a, b, px, w, h, (w - a) / 2 + (int)(Tipo.Lejos * s), y + (int)Math.Round((1 - Tipo.Corta) * alto * s));
+                Pincel.Llama(aparte, a, b, s, t, viva, humo);
+                Pegar(aparte, a, b, px, w, h, (w - a) / 2, y);
+            }
+            else Pincel.Fuego(px, w, h, s, t, viva, humo, Tipo);
+        }
+
+        static void Pegar(int[] de, int w, int h, int[] a, int aw, int ah, int x, int y)
+        {
+            for (int j = Math.Max(0, -y); j < h && y + j < ah; j++)
+                for (int i = Math.Max(0, -x); i < w && x + i < aw; i++)
+                    if (de[j * w + i] != 0) a[(y + j) * aw + x + i] = Sobre(de[j * w + i], a[(y + j) * aw + x + i]);
         }
 
         void Cuerpo(int[] px, double cima, double entra, double alto, int luz)
