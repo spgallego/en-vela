@@ -5,8 +5,8 @@ https://github.com/user-attachments/assets/2372bc4e-d623-47d5-a6c0-cbff77f29acf
 
 <img src="imagenes/noche.svg" width="24%" align="right" alt="One night. The candle burns down, with the hours marked on the wax. At 0:00 you're asleep and your PC isn't; at 1:00 your agent is at 29 of 48 tests; at 4:00 the tests are green; at 7:12, all done, good morning.">
 
-You leave something running, you go to bed… and so does your PC. **En vela** is a candle next to your Windows clock: while it
-burns, the PC won’t sleep. When it burns down, it tells you.
+You leave your AI working, you go to bed… and so does your laptop. **En vela** is a candle next to your Windows clock, or in your
+Mac’s menu bar: while it burns, your computer won’t sleep. When it burns down, it tells you, and your usual settings are back.
 
 *En vela* is Spanish for “up all night”. A *vela* is a candle.
 

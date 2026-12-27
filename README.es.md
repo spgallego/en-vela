@@ -5,8 +5,8 @@ https://github.com/user-attachments/assets/4c818845-3915-4239-a299-ee9ca6ec60eb
 
 <img src="imagenes/noche.svg" width="24%" align="right" alt="Una noche. La vela baja, con las horas marcadas en la cera. A las 0:00 tú duermes y tu PC no; a la 1:00, tu agente va por 29 de 48 tests; a las 4:00, los tests están en verde; a las 7:12, todo acabado y buenos días.">
 
-Dejas algo en marcha, te vas a dormir… y tu PC también. **En vela** es una vela junto al reloj de Windows: mientras arde,
-el PC no se duerme. Cuando se consume, te avisa.
+Dejas a la IA trabajando, te vas a dormir… y tu portátil también. **En vela** es una vela junto al reloj de Windows, o en la barra
+de menús del Mac: mientras arde, el ordenador no se duerme. Cuando se consume, te avisa y todo vuelve a tus ajustes de siempre.
 
 ### Ponla
 
