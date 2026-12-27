@@ -1,9 +1,7 @@
 <p align="center"><img src="imagenes/cabecera.svg" width="100%" alt="En vela. Candle lit, PC awake."></p>
 <p align="center"><a href="README.es.md"><img src="imagenes/idioma-en.svg" width="100%" alt="Leer esta página en español"></a></p>
 
-<!-- VIDEO -->
-<p align="center"><a href="https://spgallego.github.io/en-vela/en.html"><img src="https://raw.githubusercontent.com/spgallego/en-vela/gh-pages/ver-en.jpg" width="100%" alt="Watch the video, 38 seconds with sound"></a></p>
-<!-- /VIDEO -->
+https://github.com/user-attachments/assets/2372bc4e-d623-47d5-a6c0-cbff77f29acf
 
 <img src="imagenes/noche.svg" width="24%" align="right" alt="One night. The candle burns down, with the hours marked on the wax. At 0:00 you're asleep and your PC isn't; at 1:00 your agent is at 29 of 48 tests; at 4:00 the tests are green; at 7:12, all done, good morning.">
 

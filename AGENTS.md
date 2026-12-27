@@ -164,6 +164,8 @@ Para cambios más hondos (otro puntero, otros tiempos, otros textos), edita `src
   La página lleva una copia con el nombre `ya`, que es la que sale en el README: si cambias una, cambia la otra.
 - `README.md` es en inglés, porque GitHub enseña el mismo a todo el mundo, y `README.es.md`, en español: cámbialos a la vez. Los carteles
   (`imagenes\*.svg`) salen en el idioma de cada uno y los hace `taller\video\carteles.py`.
+  El vídeo va dentro como una dirección `github.com/user-attachments/...` suelta en su línea: GitHub solo la da al arrastrar el archivo en su web
+  (10 MB como mucho).
 - Para publicar una versión: cambia `Version` en `src\App.cs`, sube el cambio y sube la etiqueta (`git tag -a v5.1`, con las novedades
   como mensaje). `.github\workflows\publicar.yml` crea la versión con su .zip.
 - `mac` es la versión de Mac. Si cambias el dibujo de una vela o los tiempos, cámbialos también allí.

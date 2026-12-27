@@ -1,9 +1,7 @@
 <p align="center"><img src="imagenes/cabecera.svg" width="100%" alt="En vela. Vela encendida, PC despierto."></p>
 <p align="center"><a href="README.md"><img src="imagenes/idioma-es.svg" width="100%" alt="Read this page in English"></a></p>
 
-<!-- VIDEO -->
-<p align="center"><a href="https://spgallego.github.io/en-vela/"><img src="https://raw.githubusercontent.com/spgallego/en-vela/gh-pages/ver.jpg" width="100%" alt="Ver el vídeo, 38 segundos con sonido"></a></p>
-<!-- /VIDEO -->
+https://github.com/user-attachments/assets/4c818845-3915-4239-a299-ee9ca6ec60eb
 
 <img src="imagenes/noche.svg" width="24%" align="right" alt="Una noche. La vela baja, con las horas marcadas en la cera. A las 0:00 tú duermes y tu PC no; a la 1:00, tu agente va por 29 de 48 tests; a las 4:00, los tests están en verde; a las 7:12, todo acabado y buenos días.">
 
