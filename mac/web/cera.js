@@ -179,5 +179,5 @@ const CERA = (() => {
 
   /** El resplandor sobre el escritorio, de 360 unidades de lado, con un grano finísimo para que no haga escalones. */
   let luzHecha; const luz = () => { if (luzHecha) return luzHecha; const N = 360, q = hoja({}, 'l', N, N), D = q.im.data, a = azar(7); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const r = Math.hypot(x + .5 - N / 2, y + .5 - N / 2) / (N / 2); if (r >= 1) continue; const i = (y * N + x) * 4, z = exp(-r / .2); D[i] = 255; D[i + 1] = mix(150, 196, z); D[i + 2] = mix(56, 104, z); D[i + 3] = 255 * (.40 * exp(-r * r / .012) + .20 * exp(-r / .13) + .085 * exp(-r / .34)) * suave(1, .45, r) + a(); } q.g.putImageData(q.im, 0, 0); return luzHecha = q.cv; };
-  return { velas, luz, foto, lista };
+  return { velas, luz, foto, lista, deCera };
 })();

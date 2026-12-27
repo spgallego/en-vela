@@ -1,3 +1,9 @@
 *.zip
 __pycache__/
 errores.txt
+lanzamiento/
+taller/video/*.mkv
+taller/video/*.mp4
+taller/video/*.wav
+taller/video/golpes*.json
+taller/video/windows/

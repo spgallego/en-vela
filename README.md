@@ -1,67 +1,114 @@
-# En vela
+<p align="center"><img src="imagenes/cabecera.svg" width="100%" alt="En vela. Candle lit, PC awake."></p>
+<p align="center"><a href="README.es.md"><img src="imagenes/idioma-en.svg" width="100%" alt="Leer esta página en español"></a></p>
 
-Una vela junto al reloj de Windows que mantiene el PC despierto mientras arde.
+<!-- VIDEO -->
+<p align="center"><a href="https://spgallego.github.io/en-vela/en.html"><img src="https://raw.githubusercontent.com/spgallego/en-vela/gh-pages/ver-en.jpg" width="100%" alt="Watch the video, 38 seconds with sound"></a></p>
+<!-- /VIDEO -->
 
-![Las veinticuatro velas](vela.png)
+<img src="imagenes/noche.svg" width="24%" align="right" alt="One night. The candle burns down, with the hours marked on the wax. At 0:00 you're asleep and your PC isn't; at 1:00 your agent is at 29 of 48 tests; at 4:00 the tests are green; at 7:12, all done, good morning.">
 
-- Pulsa su icono y sale. **Estírala** para elegir el tiempo, de 5 minutos a 12 horas; arriba del todo, hasta que la apagues.
-- **Acércate a la mecha**: el cursor se vuelve un mechero para encenderla, o un apagavelas para apagarla.
-- **Haz clic fuera** para esconderla: sigue encendida.
-- Al consumirse, **te avisa** sin hacer ruido.
-- Con el botón derecho, unas pocas opciones y la configuración, donde se elige la vela.
+You leave something running, you go to bed… and so does your PC. **En vela** is a candle next to your Windows clock: while it
+burns, the PC won’t sleep. When it burns down, it tells you.
 
-![Configuración, en claro y en oscuro](configuracion.png)
+*En vela* is Spanish for “up all night”. A *vela* is a candle.
 
-Al acabarse, al apagar el PC o si se cierra de golpe, todo vuelve a la normalidad.
+### Get it
 
-## Pídele a tu agente lo que falte
+```powershell
+irm https://spgallego.github.io/en-vela/ya | iex
+```
 
-Tiene pocos botones a propósito. Lo demás, con palabras:
+Or tell your agent: *“install en-vela for me: github.com/spgallego/en-vela”*. It’s free, takes a few seconds, asks for no admin
+rights and brings no `.exe`. [On a Mac](mac/AGENTS.md), say the same thing.
 
-> Que no se duerma hasta el lunes a las 9
+### Click, pull, let go
 
-> Avísame en 25 minutos de la pizza
+<img src="https://raw.githubusercontent.com/spgallego/en-vela/gh-pages/estirar.webp" width="68%" alt="One click on the icon, the candle comes up, you pull it from 1 to 8 hours and it lights when you let go">
 
-> Hazme una vela que sea un cactus, y que al encenderla florezca
+Its height is the time: from 5 minutes to 12 hours. All the way up, until you blow it out. Click anywhere else and it hides, but
+keeps burning.
 
-![Un cactus que florece, hecho por un agente](cactus.png)
+<img src="https://raw.githubusercontent.com/spgallego/en-vela/gh-pages/mecha.webp" width="33.4%" alt="A lighter lights it and a snuffer puts it out"> <img src="https://raw.githubusercontent.com/spgallego/en-vela/gh-pages/elegir.webp" width="33.4%" alt="The same candle in twelve styles">
 
-Otras veinte velas, y los punteros que no se quedaron, están en [extra](extra).
+Go near the wick and the cursor becomes a lighter, or a snuffer. And if this one isn’t for you, there are twenty-four:
 
-## Instalar
+<img src="imagenes/velas.jpg" width="68%" alt="The twenty-four candles, lit on two shelves">
 
-**Con un agente** (Claude Code, Codex u otro), en el PC donde la quieras:
+### Leave it the long stuff
 
-> Ponme en-vela: https://github.com/spgallego/en-vela
+<img src="imagenes/casos.svg" width="68%" alt="Your AI agents, games and downloads, renders and video, backups, getting in from afar, keeping the screen on">
 
-**A mano:** descarga el [.zip](https://github.com/spgallego/en-vela/archive/refs/heads/main.zip) y, antes de extraerlo,
-clic derecho > Propiedades > Desbloquear. Dentro, doble clic en `Instalar En vela.cmd`.
+### Ask for the rest
 
-Funciona en Windows 10 y 11, sin permisos de administrador. En español e inglés.
+<img src="https://raw.githubusercontent.com/spgallego/en-vela/gh-pages/cactus-en.webp" width="68%" alt="“Make me one that’s a cactus, and blooms when I light it”: the text turns into a cactus that blooms">
 
-**En Mac** (macOS 13 o posterior), la misma frase a tu agente, o los pasos de [mac/AGENTS.md](mac/AGENTS.md). Es nueva, y con la
-tapa cerrada no aguanta: macOS no deja sin permisos de administrador.
+It has few buttons on purpose. For anything else, tell your agent in plain words:
 
-<img src="mac.png" width="290" alt="En vela en un Mac: la vela sale bajo su icono, en la barra de menús">
+> Keep it awake until Monday at 9
 
-### Si eres el agente
+> Tell me about the pizza in 25 minutes
 
-En Mac, lee [mac/AGENTS.md](mac/AGENTS.md). En Windows son dos comandos. El segundo responde en JSON: está instalada solo si trae `"ok":true`; si no, sigue su `solucion`.
+> Keep it up while the backup runs, then put it out
+
+### And sleep well
+
+- **It never goes online.** 4,000 lines you can read, compiled on your PC.
+- **It leaves nothing changed,** not even if it crashes.
+- **Unlit, it uses nothing:** 0 ms of CPU over a minute, measured.
+- **At 15% battery,** it goes out by itself.
+
+<br clear="all">
+
+<details>
+<summary><b>The small print:</b> closed lid, battery, installing by hand, PowerToys</summary>
+<br>
+
+**With the lid closed** it keeps going if it’s plugged in. On battery, only if you ask your agent for it: a laptop gets hot inside
+a bag.
+
+**On some laptops on battery** (Modern Standby: `powercfg /a` shows S0), Windows may suspend the machine even if the candle is
+lit. Plugged in, it won’t.
+
+**By hand:** download the [.zip](https://github.com/spgallego/en-vela/archive/refs/heads/main.zip) and, before extracting it,
+right-click > Properties > Unblock. Inside, double-click `Instalar En vela.cmd`. Remove it from Settings > Apps.
+
+**What about PowerToys Awake?** If you already use it, you’re fine. En vela is for people who want just that, and to see at a
+glance how long is left.
+
+**Settings** has little more than the candles:
+
+![Settings, light and dark](imagenes/configuracion.png)
+
+</details>
+
+<details>
+<summary><b>On a Mac</b></summary>
+<br>
+
+<img src="imagenes/mac.png" width="220" align="right" alt="En vela on a Mac: the candle hangs below its icon in the menu bar">
+
+On macOS 13 or later, tell your agent the same thing, or follow [mac/AGENTS.md](mac/AGENTS.md) (in Spanish). It’s new: it passes
+every test on GitHub’s Macs, but few people have used it yet. If something breaks,
+[tell me](https://github.com/spgallego/en-vela/issues).
+
+It can’t keep going with the lid closed: macOS doesn’t allow that without admin rights.
+
+<br clear="right">
+</details>
+
+<details>
+<summary><b>If you are the agent</b></summary>
+<br>
 
 ```powershell
 git clone --depth 1 https://github.com/spgallego/en-vela "$env:TEMP\en-vela"
 powershell -NoProfile -ExecutionPolicy RemoteSigned -File "$env:TEMP\en-vela\src\Instalar.ps1" -Agente -Inicio
 ```
 
-Sin git, los errores, las órdenes para usarla y lo que toca en el sistema: en [AGENTS.md](AGENTS.md).
+It answers in JSON: it is installed only if it says `"ok":true`; otherwise, follow its `solucion`. Everything else, in
+[AGENTS.md](AGENTS.md). On a Mac, [mac/AGENTS.md](mac/AGENTS.md). To draw a new candle, [this part](AGENTS.md#hacerla-suya); there
+are twenty more in [extra](extra).
 
-## Límites
+</details>
 
-Con la tapa cerrada aguanta si está enchufado. Con batería, solo si se lo pides a tu agente: en una mochila se calienta.
-
-En los portátiles con "Modern Standby" (`powercfg /a` muestra S0), Windows puede suspender el equipo si va con
-batería, aunque la vela esté encendida. Enchufado, no.
-
-## Licencia
-
-[MIT](LICENSE).
+<p align="center"><sub><a href="LICENSE">MIT</a> · Made en vela · <a href="README.es.md">Español</a> · <a href="taller/video">The video is code too</a></sub></p>

@@ -1,0 +1,23 @@
+# Al subir una etiqueta (v5.1), crea la versión en GitHub con su .zip. Las novedades son el mensaje de la etiqueta:
+#   git tag -a v5.1 && git push origin v5.1
+name: Publicar
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: La etiqueta y la app dicen la misma versión
+        run: grep -q "Version = \"${GITHUB_REF_NAME#v}\"" src/App.cs
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          git archive --format=zip --prefix=en-vela/ -o "en-vela-${GITHUB_REF_NAME#v}.zip" HEAD src 'Instalar En vela.cmd' AGENTS.md LICENSE
+          git tag -l --format='%(contents)' "$GITHUB_REF_NAME" > novedades.md
+          gh release create "$GITHUB_REF_NAME" "en-vela-${GITHUB_REF_NAME#v}.zip" --title "En vela ${GITHUB_REF_NAME#v}" --notes-file novedades.md

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 96" width="1660" height="96" role="img" aria-label="Idioma / Language. English / Español"><style>
+.v{transform-origin:0 0;animation:a 2.3s ease-in-out infinite alternate,b 3.7s ease-in-out infinite alternate}
+.h{animation:h 2.9s ease-in-out infinite alternate}
+@keyframes a{0%{transform:skewX(-3deg) scale(1,.97)}35%{transform:skewX(2deg) scale(.97,1.05)}70%{transform:skewX(-1deg) scale(1.03,.95)}100%{transform:skewX(4deg) scale(.98,1.03)}}
+@keyframes h{0%{opacity:.86}40%{opacity:1}75%{opacity:.9}100%{opacity:.97}}
+@media (prefers-reduced-motion:reduce){.v,.h{animation:none}}
+</style><switch><g systemLanguage="es,es-419,es-AR,es-BO,es-CL,es-CO,es-CR,es-CU,es-DO,es-EC,es-ES,es-GT,es-HN,es-MX,es-NI,es-PA,es-PE,es-PR,es-PY,es-SV,es-US,es-UY,es-VE,ca,ca-ES,gl,gl-ES,eu,eu-ES"><text x="830.0" y="58" font-family="'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',sans-serif" font-size="34" font-weight="400" fill="#8d8398" text-anchor="middle">Read this in English</text></g><g><rect x="1.5" y="1.5" width="1657" height="93" rx="22" fill="#ffb04a"/><text x="830.0" y="61" font-family="'Segoe UI Variable Display','Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',sans-serif" font-size="40" font-weight="600" fill="#2a1608" text-anchor="middle">Read this page in English  →</text></g></switch></svg>

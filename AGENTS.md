@@ -158,6 +158,14 @@ Para cambios más hondos (otro puntero, otros tiempos, otros textos), edita `src
   las pasa a `src\arte`. Cada archivo explica cómo se usa.
 - `taller\estilos` es la página con la que se eligieron las velas, con las que entraron y las que no.
 - `extra` son los dibujos que no entraron, velas y punteros, por si alguien quiere seguir por ahí.
+- `taller\video` es el vídeo de lanzamiento, hecho con código: usa las velas de `mac\web` y `taller\estilos` tal cual. Lo que sale
+  de ahí (vídeo, animaciones del README y la página) no va en `main`, para que clonar siga siendo rápido, sino en la rama `gh-pages`.
+- `instalar.ps1` es la instalación en una línea, para personas: baja `main` y llama a `src\Instalar.ps1`. Sin tildes ni BOM.
+  La página lleva una copia con el nombre `ya`, que es la que sale en el README: si cambias una, cambia la otra.
+- `README.md` es en inglés, porque GitHub enseña el mismo a todo el mundo, y `README.es.md`, en español: cámbialos a la vez. Los carteles
+  (`imagenes\*.svg`) salen en el idioma de cada uno y los hace `taller\video\carteles.py`.
+- Para publicar una versión: cambia `Version` en `src\App.cs`, sube el cambio y sube la etiqueta (`git tag -a v5.1`, con las novedades
+  como mensaje). `.github\workflows\publicar.yml` crea la versión con su .zip.
 - `mac` es la versión de Mac. Si cambias el dibujo de una vela o los tiempos, cámbialos también allí.
 - Los `.cs` y los `.ps1` con tildes necesitan UTF-8 con BOM.
 
